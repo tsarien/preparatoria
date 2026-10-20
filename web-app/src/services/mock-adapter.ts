@@ -34,7 +34,6 @@ async function hashContrasena(contrasena: string): Promise<string> {
       b.toString(16).padStart(2, "0"),
     ).join("");
   }
-
   let h = 5381;
   for (const ch of entrada) h = ((h << 5) + h + ch.charCodeAt(0)) | 0;
   return `demo-${(h >>> 0).toString(16)}`;

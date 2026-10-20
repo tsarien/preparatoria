@@ -6,11 +6,10 @@ Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura 
 
 ## Estado de esta versión
 
-- Registro e inicio de sesión reales contra el servicio simulado.
-- Un menor de 18 años queda **esperando autorización** de su acudiente; un mayor de edad entra directo.
-- Pantalla de **autorización del acudiente** (`/autorizacion/:token`): aprobar o rechazar con un enlace que sirve una sola vez.
-- Rutas protegidas: sin sesión, `/app` lleva a `/ingresar`; con sesión, `/ingresar` y `/registro` llevan a `/app`.
-- `/app` muestra por ahora un saludo y el botón para cerrar sesión.
+- Panel **Mi personaje** (`/app`): salario simulado de $1.200.000, billetera, nivel y barra de XP.
+- **Barra de sesión** en las pantallas autenticadas: saludo, billetera, nivel y XP; en celular se vuelve compacta con un menú.
+- Estados de carga y de error al traer el personaje.
+- Tarjeta del reto «Distribuye tu primer salario» (aún deshabilitada) y los próximos módulos bloqueados.
 
 ## Requisitos
 
@@ -46,13 +45,14 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 
 ## Usuario de prueba
 
-El prototipo trae precargada esta cuenta: un estudiante con la autorización del acudiente ya aprobada.
+El prototipo trae precargada esta cuenta: un estudiante con la autorización del acudiente ya aprobada, en estado inicial (billetera $0, nivel 1, 0 XP).
 
 | Correo                           | Contraseña    |
 | -------------------------------- | ------------- |
 | `estudiante.prueba@ejemplo.test` | `prueba-2026` |
 
-- **Empezar de nuevo:** los datos viven solo en el navegador. Abre el enlace en una ventana de incógnito o borra los datos del sitio.
+- **Empezar de nuevo:** los datos viven solo en el navegador. Abre el enlace en una ventana de incógnito o borra los datos del sitio, y la cuenta vuelve a su estado inicial.
+- **Si algo no carga** y ya habías usado el prototipo en este navegador, borra los datos del sitio: el formato de los datos guardados cambió en esta versión.
 - **Registro de un menor:** como no hay correo real, la pantalla «Esperando autorización» muestra el enlace «Abrir el enlace del acudiente (simulado)», que lleva a `/autorizacion/:token`.
 
 Usa siempre datos ficticios.

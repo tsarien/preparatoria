@@ -5,7 +5,6 @@ import { C } from "../theme/tokens";
 
 type Props = {
   tipo: "cargando" | "vacio" | "falla";
-
   sinTarjeta?: boolean;
   texto: ReactNode;
   accion?: ReactNode;

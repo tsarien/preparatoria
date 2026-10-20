@@ -15,14 +15,12 @@ function useSesion(): boolean | null {
   return hay;
 }
 
-/** Sin sesión, las rutas de /app llevan al inicio de sesión. */
 export function RutaProtegida({ children }: { children: ReactNode }) {
   const hay = useSesion();
   if (hay === null) return null;
   return hay ? <>{children}</> : <Navigate to="/ingresar" replace />;
 }
 
-/** Con sesión, ingresar y registro llevan al panel. */
 export function RutaSoloVisitantes({ children }: { children: ReactNode }) {
   const hay = useSesion();
   if (hay === null) return null;

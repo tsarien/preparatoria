@@ -75,16 +75,39 @@ export const T = {
   },
 
   barra: {
+    personaje: "Mi personaje",
     hola: (nombre: string) => `Hola, ${nombre}`,
+    billetera: "Billetera",
+    nivel: (n: number) => `Nivel ${n}`,
+    xp: (xp: number) => `${xp} / 500 XP`,
     cerrarSesion: "Cerrar sesión",
+    abrirMenu: "Abrir menú",
+    cerrarMenu: "Cerrar menú",
+    navegacion: "Navegación principal",
+    progresoXp: "Progreso de XP",
   },
 
   personaje: {
     titulo: "Mi personaje",
     cargando: "Cargando tu personaje...",
+    salario: "Salario simulado",
+    billetera: "Billetera",
+    nivelXp: (n: number, xp: number) => `Nivel ${n} · ${xp} / 500 XP`,
+    tuReto: "Tu reto",
+    retoTitulo: "Distribuye tu primer salario",
+    retoTexto: "Reparte tu salario en cinco categorías.",
+    empezar: "Empezar reto",
+    proximamente: "Próximamente",
+    estafas: "Detectar estafas",
+    arriendo: "Contrato de arriendo",
+    ahorro: "Ahorro con metas",
+    bloqueado: "bloqueado",
     errorCarga: "No pudimos cargar tu personaje. Intenta de nuevo.",
-    enConstruccion:
-      "Ya iniciaste sesión. Tu panel con salario, billetera y nivel llega en la siguiente versión.",
+    retoPronto: "El reto se habilita en la siguiente versión.",
+  },
+
+  reto: {
+    reintentar: "Reintentar",
   },
 
   general: {

@@ -1,4 +1,6 @@
 import { T } from "../textos";
+import { SALARIO_SIMULADO } from "./dinero";
+import { billeteraDe, nivelDe, xpEnNivel, type Movimiento } from "./progreso";
 
 export type EstadoAutorizacion = "aprobada" | "pendiente" | "rechazada";
 
@@ -17,17 +19,25 @@ export type Cuenta = {
   creadaEn: string;
 };
 
+export type Progreso = {
+  xp: number;
+  movimientos: Movimiento[];
+};
+
 export type Datos = {
   version: 1;
   cuentas: Cuenta[];
+  progresos: Record<string, Progreso>;
   sesion: string | null;
 };
 
 export const datosVacios = (): Datos => ({
   version: 1,
   cuentas: [],
+  progresos: {},
   sesion: null,
 });
+export const progresoInicial = (): Progreso => ({ xp: 0, movimientos: [] });
 
 export type CodigoError =
   | "DATOS_INVALIDOS"
@@ -130,7 +140,11 @@ export function registrar(
     creadaEn: ahoraIso,
   };
   return {
-    datos: { ...datos, cuentas: [...datos.cuentas, cuenta] },
+    datos: {
+      ...datos,
+      cuentas: [...datos.cuentas, cuenta],
+      progresos: { ...datos.progresos, [cuenta.id]: progresoInicial() },
+    },
     cuenta,
     requiereAcudiente: esMenor,
   };
@@ -201,9 +215,22 @@ export function decidirAutorizacion(
 
 export type Personaje = {
   nombre: string;
+  salario: number;
+  billetera: number;
+  nivel: number;
+  xp: number;
+  xpEnNivel: number;
 };
 
 export function obtenerPersonaje(datos: Datos): Personaje {
   const cuenta = cuentaActiva(datos);
-  return { nombre: cuenta.nombre };
+  const p = datos.progresos[cuenta.id] ?? progresoInicial();
+  return {
+    nombre: cuenta.nombre,
+    salario: SALARIO_SIMULADO,
+    billetera: billeteraDe(p.movimientos),
+    nivel: nivelDe(p.xp),
+    xp: p.xp,
+    xpEnNivel: xpEnNivel(p.xp),
+  };
 }

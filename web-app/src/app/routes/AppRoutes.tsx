@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { AuthLayout } from "../layouts/AuthLayout";
 import { PublicLayout } from "../layouts/PublicLayout";
 import { RutaProtegida, RutaSoloVisitantes } from "./guardas";
 import { PaginaIngresar } from "../../features/auth/PaginaIngresar";
@@ -17,7 +18,7 @@ export function AppRoutes() {
         <Route path="/autorizacion/:token" element={<PaginaAutorizacion />} />
         <Route path="*" element={<PaginaNoEncontrada />} />
       </Route>
-      <Route path="/app" element={<RutaProtegida><PublicLayout /></RutaProtegida>}>
+      <Route path="/app" element={<RutaProtegida><AuthLayout /></RutaProtegida>}>
         <Route index element={<PaginaPersonaje />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
