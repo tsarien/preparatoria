@@ -1,0 +1,46 @@
+import type { Personaje } from "../dominio/cuentas";
+import { adaptadorHttp } from "./http-adapter";
+import { adaptadorMock } from "./mock-adapter";
+
+export type { Personaje };
+export { ErrorApi } from "./errores";
+export type { CodigoApi } from "./errores";
+
+export type DatosRegistro = {
+  nombre: string;
+  correo: string;
+  contrasena: string;
+  fechaNacimiento: string;
+  correoAcudiente: string;
+  consentimiento: boolean;
+};
+
+export type RespuestaRegistro = {
+  estado: "pendiente" | "aprobada";
+  requiereAcudiente: boolean;
+  enlaceAcudiente?: string;
+};
+export type SolicitudAutorizacion = { nombreEstudiante: string };
+export type DecisionAutorizacion = {
+  nombreEstudiante: string;
+  decision: "aprobar" | "rechazar";
+};
+
+export interface ApiClient {
+  registrar(datos: DatosRegistro): Promise<RespuestaRegistro>;
+  iniciarSesion(
+    correo: string,
+    contrasena: string,
+  ): Promise<{ nombre: string }>;
+  cerrarSesion(): Promise<void>;
+  haySesion(): Promise<boolean>;
+  consultarAutorizacion(token: string): Promise<SolicitudAutorizacion>;
+  decidirAutorizacion(
+    token: string,
+    decision: "aprobar" | "rechazar",
+  ): Promise<DecisionAutorizacion>;
+  obtenerPersonaje(): Promise<Personaje>;
+}
+
+export const api: ApiClient =
+  import.meta.env.VITE_API_MODE === "http" ? adaptadorHttp : adaptadorMock;

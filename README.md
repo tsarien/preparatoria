@@ -1,16 +1,16 @@
 # preparatorIA — Prototipo navegable
 
-Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. Esta primera versión contiene la base del proyecto y las pantallas de acceso: inicio de sesión y registro.
+Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor** el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
 
 Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy solo existe la web app.
 
 ## Estado de esta versión
 
-- Base del proyecto con Vite, React, TypeScript y Material UI.
-- Tema visual de la marca (colores, fuente Nunito, botones pixel y tarjetas de cristal).
-- Pantallas **Iniciar sesión** y **Crear cuenta** con validación en el navegador: campos vacíos, correo inválido, contraseña corta, fecha futura, correo del acudiente para menores de 18 años y consentimiento de datos.
-- Página «No encontramos esta página» para rutas inexistentes.
-- Todavía no se crean cuentas, al enviar un formulario válido aparece un aviso.
+- Registro e inicio de sesión reales contra el servicio simulado.
+- Un menor de 18 años queda **esperando autorización** de su acudiente; un mayor de edad entra directo.
+- Pantalla de **autorización del acudiente** (`/autorizacion/:token`): aprobar o rechazar con un enlace que sirve una sola vez.
+- Rutas protegidas: sin sesión, `/app` lleva a `/ingresar`; con sesión, `/ingresar` y `/registro` llevan a `/app`.
+- `/app` muestra por ahora un saludo y el botón para cerrar sesión.
 
 ## Requisitos
 
@@ -42,13 +42,27 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 
 ## Rutas
 
-`/ingresar` y `/registro`. La raíz `/` lleva a `/ingresar`.
+`/ingresar`, `/registro`, `/autorizacion/:token` y `/app`.
+
+## Usuario de prueba
+
+El prototipo trae precargada esta cuenta: un estudiante con la autorización del acudiente ya aprobada.
+
+| Correo                           | Contraseña    |
+| -------------------------------- | ------------- |
+| `estudiante.prueba@ejemplo.test` | `prueba-2026` |
+
+- **Empezar de nuevo:** los datos viven solo en el navegador. Abre el enlace en una ventana de incógnito o borra los datos del sitio.
+- **Registro de un menor:** como no hay correo real, la pantalla «Esperando autorización» muestra el enlace «Abrir el enlace del acudiente (simulado)», que lleva a `/autorizacion/:token`.
+
+Usa siempre datos ficticios.
 
 ## Estructura
 
 ```
 preparatoria/web-app/
   src/dominio/
+  src/services/
   src/components/
   src/features/
   src/app/

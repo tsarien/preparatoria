@@ -1,7 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { PublicLayout } from "../layouts/PublicLayout";
+import { RutaProtegida, RutaSoloVisitantes } from "./guardas";
 import { PaginaIngresar } from "../../features/auth/PaginaIngresar";
 import { PaginaRegistro } from "../../features/auth/PaginaRegistro";
+import { PaginaAutorizacion } from "../../features/autorizacion/PaginaAutorizacion";
+import { PaginaPersonaje } from "../../features/personaje/PaginaPersonaje";
 import { PaginaNoEncontrada } from "../../features/auth/PaginaNoEncontrada";
 
 export function AppRoutes() {
@@ -9,9 +12,14 @@ export function AppRoutes() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Navigate to="/ingresar" replace />} />
-        <Route path="/ingresar" element={<PaginaIngresar />} />
-        <Route path="/registro" element={<PaginaRegistro />} />
+        <Route path="/ingresar" element={<RutaSoloVisitantes><PaginaIngresar /></RutaSoloVisitantes>} />
+        <Route path="/registro" element={<RutaSoloVisitantes><PaginaRegistro /></RutaSoloVisitantes>} />
+        <Route path="/autorizacion/:token" element={<PaginaAutorizacion />} />
         <Route path="*" element={<PaginaNoEncontrada />} />
+      </Route>
+      <Route path="/app" element={<RutaProtegida><PublicLayout /></RutaProtegida>}>
+        <Route index element={<PaginaPersonaje />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>
   );

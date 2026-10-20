@@ -1,3 +1,65 @@
+import { T } from "../textos";
+
+export type EstadoAutorizacion = "aprobada" | "pendiente" | "rechazada";
+
+export type Cuenta = {
+  id: string;
+  nombre: string;
+  correo: string;
+  contrasenaHash: string;
+  fechaNacimiento: string;
+  correoAcudiente: string | null;
+  consentimiento: boolean;
+  autorizacion: EstadoAutorizacion;
+  token: string | null;
+  tokenUsado: boolean;
+  autorizadaEn: string | null;
+  creadaEn: string;
+};
+
+export type Datos = {
+  version: 1;
+  cuentas: Cuenta[];
+  sesion: string | null;
+};
+
+export const datosVacios = (): Datos => ({
+  version: 1,
+  cuentas: [],
+  sesion: null,
+});
+
+export type CodigoError =
+  | "DATOS_INVALIDOS"
+  | "CORREO_EN_USO"
+  | "CREDENCIALES"
+  | "AUTORIZACION_PENDIENTE"
+  | "AUTORIZACION_RECHAZADA"
+  | "TOKEN_INVALIDO"
+  | "NO_AUTENTICADO"
+  | "RETO_COMPLETADO"
+  | "REPARTO_INCORRECTO"
+  | "FALLA_SERVICIO";
+
+export class ErrorDominio extends Error {
+  constructor(
+    public codigo: CodigoError,
+    mensaje: string,
+    public campos?: Record<string, string>,
+  ) {
+    super(mensaje);
+    this.name = "ErrorDominio";
+  }
+}
+
+export type Contexto = {
+  ahora: Date;
+  nuevoId: () => string;
+  nuevoToken: () => string;
+};
+
+const reCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export function edadEn(fechaNacimiento: string, hoy: Date): number {
   const [a, m, d] = fechaNacimiento.split("-").map(Number);
   let edad = hoy.getFullYear() - a;
@@ -5,4 +67,143 @@ export function edadEn(fechaNacimiento: string, hoy: Date): number {
     hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d);
   if (aunNoCumple) edad -= 1;
   return edad;
+}
+
+export type EntradaRegistro = {
+  nombre: string;
+  correo: string;
+  contrasenaHash: string;
+  contrasenaLargo: number;
+  fechaNacimiento: string;
+  correoAcudiente: string;
+  consentimiento: boolean;
+};
+
+export function registrar(
+  datos: Datos,
+  e: EntradaRegistro,
+  ctx: Contexto,
+): { datos: Datos; cuenta: Cuenta; requiereAcudiente: boolean } {
+  const campos: Record<string, string> = {};
+  const nombre = e.nombre.trim();
+  const correo = e.correo.trim().toLowerCase();
+  const acudiente = e.correoAcudiente.trim().toLowerCase();
+  if (!nombre) campos.nombre = T.registro.errNombre;
+  if (!reCorreo.test(correo)) campos.correo = T.registro.errCorreo;
+  if (e.contrasenaLargo < 8) campos.contrasena = T.registro.errContrasena;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.fechaNacimiento))
+    campos.fechaNacimiento = T.registro.errFecha;
+  else if (edadEn(e.fechaNacimiento, ctx.ahora) < 0)
+    campos.fechaNacimiento = T.registro.errFechaFutura;
+  if (!e.consentimiento) campos.consentimiento = T.registro.errConsentimiento;
+
+  const esMenor =
+    !campos.fechaNacimiento && edadEn(e.fechaNacimiento, ctx.ahora) < 18;
+  if (esMenor && !reCorreo.test(acudiente))
+    campos.correoAcudiente = T.registro.errAcudiente;
+  if (Object.keys(campos).length > 0)
+    throw new ErrorDominio(
+      "DATOS_INVALIDOS",
+      "Revisa los campos marcados.",
+      campos,
+    );
+
+  if (datos.cuentas.some((c) => c.correo === correo)) {
+    throw new ErrorDominio("CORREO_EN_USO", T.registro.errCorreoEnUso, {
+      correo: T.registro.errCorreoEnUso,
+    });
+  }
+
+  const ahoraIso = ctx.ahora.toISOString();
+  const cuenta: Cuenta = {
+    id: ctx.nuevoId(),
+    nombre,
+    correo,
+    contrasenaHash: e.contrasenaHash,
+    fechaNacimiento: e.fechaNacimiento,
+    correoAcudiente: esMenor ? acudiente : null,
+    consentimiento: true,
+    autorizacion: esMenor ? "pendiente" : "aprobada",
+    token: esMenor ? ctx.nuevoToken() : null,
+    tokenUsado: false,
+    autorizadaEn: esMenor ? null : ahoraIso,
+    creadaEn: ahoraIso,
+  };
+  return {
+    datos: { ...datos, cuentas: [...datos.cuentas, cuenta] },
+    cuenta,
+    requiereAcudiente: esMenor,
+  };
+}
+
+export function iniciarSesion(
+  datos: Datos,
+  correo: string,
+  contrasenaHash: string,
+): { datos: Datos; cuenta: Cuenta } {
+  const cuenta = datos.cuentas.find(
+    (c) => c.correo === correo.trim().toLowerCase(),
+  );
+  if (!cuenta || cuenta.contrasenaHash !== contrasenaHash)
+    throw new ErrorDominio("CREDENCIALES", T.ingresar.credenciales);
+  if (cuenta.autorizacion !== "aprobada") {
+    throw new ErrorDominio(
+      cuenta.autorizacion === "pendiente"
+        ? "AUTORIZACION_PENDIENTE"
+        : "AUTORIZACION_RECHAZADA",
+      T.ingresar.autorizacionPendiente,
+    );
+  }
+  return { datos: { ...datos, sesion: cuenta.id }, cuenta };
+}
+
+export function cerrarSesion(datos: Datos): Datos {
+  return { ...datos, sesion: null };
+}
+
+export function cuentaActiva(datos: Datos): Cuenta {
+  const cuenta = datos.cuentas.find((c) => c.id === datos.sesion);
+  if (!cuenta || cuenta.autorizacion !== "aprobada")
+    throw new ErrorDominio("NO_AUTENTICADO", "Inicia sesión para continuar.");
+  return cuenta;
+}
+
+export function buscarPorToken(datos: Datos, token: string): Cuenta {
+  const cuenta = datos.cuentas.find(
+    (c) => c.token !== null && c.token === token,
+  );
+  if (!cuenta || cuenta.tokenUsado)
+    throw new ErrorDominio("TOKEN_INVALIDO", T.autorizacion.tokenInvalido);
+  return cuenta;
+}
+
+export function decidirAutorizacion(
+  datos: Datos,
+  token: string,
+  decision: "aprobar" | "rechazar",
+  ahora: Date,
+): { datos: Datos; cuenta: Cuenta } {
+  const cuenta = buscarPorToken(datos, token);
+  const nueva: Cuenta = {
+    ...cuenta,
+    autorizacion: decision === "aprobar" ? "aprobada" : "rechazada",
+    tokenUsado: true,
+    autorizadaEn: decision === "aprobar" ? ahora.toISOString() : null,
+  };
+  return {
+    datos: {
+      ...datos,
+      cuentas: datos.cuentas.map((c) => (c.id === cuenta.id ? nueva : c)),
+    },
+    cuenta: nueva,
+  };
+}
+
+export type Personaje = {
+  nombre: string;
+};
+
+export function obtenerPersonaje(datos: Datos): Personaje {
+  const cuenta = cuentaActiva(datos);
+  return { nombre: cuenta.nombre };
 }

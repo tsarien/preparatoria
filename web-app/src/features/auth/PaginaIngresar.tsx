@@ -5,56 +5,48 @@ import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useState, type FormEvent } from "react";
-import { Link as EnlaceRouter } from "react-router-dom";
+import { Link as EnlaceRouter, useNavigate } from "react-router-dom";
 import { LabeledField } from "../../components/LabeledField";
 import { MessageAlert } from "../../components/MessageAlert";
 import { PixelButton } from "../../components/PixelButton";
 import { TarjetaAcceso } from "../../components/TarjetaAcceso";
+import { api, ErrorApi } from "../../services/api-client";
 import { T } from "../../textos";
 import { C } from "../../theme/tokens";
 
 export function PaginaIngresar() {
+  const navegar = useNavigate();
   const [correo, setCorreo] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [ver, setVer] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
 
-  function alEnviar(e: FormEvent) {
+  async function alEnviar(e: FormEvent) {
     e.preventDefault();
+    if (enviando) return;
     setError(null);
-    setAviso(null);
     if (!correo.trim() || !contrasena) {
       setError(T.ingresar.camposVacios);
       return;
     }
-
-    setAviso(T.ingresar.pendiente);
+    setEnviando(true);
+    try {
+      await api.iniciarSesion(correo, contrasena);
+      navegar("/app", { replace: true });
+    } catch (err) {
+      setError(err instanceof ErrorApi ? err.message : T.general.errorInesperado);
+      setEnviando(false);
+    }
   }
 
   return (
     <TarjetaAcceso aria-labelledby="titulo-ingresar">
       <Box component="form" onSubmit={alEnviar} noValidate>
-        <Box
-          component="h1"
-          id="titulo-ingresar"
-          sx={{
-            typography: "h1",
-            fontSize: { xs: "2rem", md: "2.25rem" },
-            m: "12px 0 16px",
-          }}
-        >
+        <Box component="h1" id="titulo-ingresar" sx={{ typography: "h1", fontSize: { xs: "2rem", md: "2.25rem" }, m: "12px 0 16px" }}>
           {T.ingresar.titulo}
         </Box>
-        <LabeledField
-          id="ingresar-correo"
-          etiqueta={T.ingresar.correo}
-          type="email"
-          autoComplete="email"
-          value={correo}
-          onChange={(e) => setCorreo(e.target.value)}
-          inicio={<MailOutlinedIcon />}
-        />
+        <LabeledField id="ingresar-correo" etiqueta={T.ingresar.correo} type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} inicio={<MailOutlinedIcon />} />
         <LabeledField
           id="ingresar-contrasena"
           etiqueta={T.ingresar.contrasena}
@@ -64,54 +56,22 @@ export function PaginaIngresar() {
           onChange={(e) => setContrasena(e.target.value)}
           inicio={<LockOutlinedIcon />}
           fin={
-            <IconButton
-              onClick={() => setVer((v) => !v)}
-              aria-label={
-                ver
-                  ? T.ingresar.ocultarContrasena
-                  : T.ingresar.mostrarContrasena
-              }
-              aria-pressed={ver}
-              edge="end"
-              sx={{ color: C.tinta, width: 44, height: 44 }}
-            >
+            <IconButton onClick={() => setVer((v) => !v)} aria-label={ver ? T.ingresar.ocultarContrasena : T.ingresar.mostrarContrasena} aria-pressed={ver} edge="end" sx={{ color: C.tinta, width: 44, height: 44 }}>
               {ver ? <VisibilityOffIcon /> : <VisibilityIcon />}
             </IconButton>
           }
         />
-        <PixelButton
-          type="submit"
-          fullWidth
-          sx={{ mt: 1, fontSize: "1.25rem" }}
-        >
-          {T.ingresar.entrar}
+        <PixelButton type="submit" fullWidth disabled={enviando} sx={{ mt: 1, fontSize: "1.25rem" }}>
+          {enviando ? T.ingresar.entrando : T.ingresar.entrar}
         </PixelButton>
         {error && (
           <Box sx={{ mt: 2 }}>
-            <MessageAlert tipo="error" data-testid="error-ingresar">
-              {error}
-            </MessageAlert>
+            <MessageAlert tipo="error" data-testid="error-ingresar">{error}</MessageAlert>
           </Box>
         )}
-        {aviso && (
-          <Box sx={{ mt: 2 }}>
-            <MessageAlert tipo="info">{aviso}</MessageAlert>
-          </Box>
-        )}
-        <Box
-          sx={{
-            mt: 2.5,
-            pt: 2,
-            borderTop: "1px solid rgba(169,150,255,.25)",
-            textAlign: "center",
-          }}
-        >
+        <Box sx={{ mt: 2.5, pt: 2, borderTop: "1px solid rgba(169,150,255,.25)", textAlign: "center" }}>
           {T.ingresar.sinCuenta}{" "}
-          <Box
-            component={EnlaceRouter}
-            to="/registro"
-            sx={{ color: C.enlace, fontWeight: 800 }}
-          >
+          <Box component={EnlaceRouter} to="/registro" sx={{ color: C.enlace, fontWeight: 800 }}>
             {T.ingresar.registrate}
           </Box>
         </Box>

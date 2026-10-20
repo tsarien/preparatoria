@@ -2,7 +2,6 @@ export const T = {
   marca: "preparatorIA",
   saltarAlContenido: "Saltar al contenido",
 
-  // Inicio de sesión
   ingresar: {
     titulo: "Inicia sesión",
     correo: "Correo electrónico",
@@ -18,11 +17,8 @@ export const T = {
     mostrarContrasena: "Mostrar contraseña",
     ocultarContrasena: "Ocultar contraseña",
     camposVacios: "Escribe tu correo y tu contraseña.",
-    pendiente:
-      "Tus datos están completos. El inicio de sesión se conecta en la siguiente versión.",
   },
 
-  // Registro
   registro: {
     titulo: "Crea tu cuenta",
     nombre: "Nombre",
@@ -43,6 +39,7 @@ export const T = {
     esperandoMensaje:
       "Enviamos un correo a tu acudiente. Cuando lo autorice podrás entrar.",
     volverAIniciar: "Volver a inicio de sesión",
+    abrirEnlaceAcudiente: "Abrir el enlace del acudiente (simulado)",
     errNombre: "Escribe tu nombre.",
     errCorreo: "Escribe un correo válido, por ejemplo nombre@correo.com.",
     errContrasena: "La contraseña debe tener al menos 8 caracteres.",
@@ -55,11 +52,41 @@ export const T = {
       "Ese correo ya está registrado. Inicia sesión o usa otro correo.",
     datosPersonalesNota:
       "En este prototipo los datos se guardan solo en este navegador. Usa datos ficticios.",
-    pendiente:
-      "Tus datos están completos. La creación de la cuenta se conecta en la siguiente versión.",
   },
 
-  // Generales
+  autorizacion: {
+    titulo: "Solicitud de autorización",
+    queHaceT: "Qué hace:",
+    queHace: "reparte un salario simulado entre cinco categorías.",
+    queDatosT: "Qué datos se guardan:",
+    queDatos:
+      "nombre, correo, fecha de nacimiento y sus decisiones en los retos.",
+    queNoT: "Qué no pedimos:",
+    queNo: "datos bancarios ni financieros de su familia.",
+    autorizar: "Autorizar",
+    noAutorizar: "No autorizar",
+    gracias: (nombre: string) =>
+      `Gracias. ${nombre} ya puede entrar a preparatorIA.`,
+    rechazado: (nombre: string) =>
+      `Listo. Registramos que no autorizas. ${nombre} no podrá entrar.`,
+    tokenInvalido: "Este enlace no es válido o ya fue usado.",
+    cargando: "Cargando la solicitud...",
+    quiereUsar: (nombre: string) => `${nombre} quiere usar preparatorIA`,
+  },
+
+  barra: {
+    hola: (nombre: string) => `Hola, ${nombre}`,
+    cerrarSesion: "Cerrar sesión",
+  },
+
+  personaje: {
+    titulo: "Mi personaje",
+    cargando: "Cargando tu personaje...",
+    errorCarga: "No pudimos cargar tu personaje. Intenta de nuevo.",
+    enConstruccion:
+      "Ya iniciaste sesión. Tu panel con salario, billetera y nivel llega en la siguiente versión.",
+  },
+
   general: {
     paginaNoExiste: "No encontramos esta página.",
     volverInicio: "Volver al inicio",
