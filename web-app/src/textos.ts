@@ -1,3 +1,5 @@
+import { formatoPesos } from "./dominio/dinero";
+
 export const T = {
   marca: "preparatorIA",
   saltarAlContenido: "Saltar al contenido",
@@ -97,17 +99,56 @@ export const T = {
     retoTitulo: "Distribuye tu primer salario",
     retoTexto: "Reparte tu salario en cinco categorías.",
     empezar: "Empezar reto",
+    completado: "Completado",
     proximamente: "Próximamente",
     estafas: "Detectar estafas",
     arriendo: "Contrato de arriendo",
     ahorro: "Ahorro con metas",
     bloqueado: "bloqueado",
     errorCarga: "No pudimos cargar tu personaje. Intenta de nuevo.",
-    retoPronto: "El reto se habilita en la siguiente versión.",
   },
 
   reto: {
+    volver: "Volver a retos",
+    titulo: "Distribuye tu primer salario",
+    subtitulo: (salario: number) =>
+      `Tu salario simulado es de ${formatoPesos(salario)}. Reparte todo el dinero entre las cinco categorías.`,
+    avisoPractica: "Este dinero es de práctica. No es dinero real.",
+    repartido: "Repartido",
+    de: "de",
+    faltan: "Faltan",
+    sobran: "Sobran",
+    montoAsignado: "Monto asignado",
+    enviar: "Enviar reparto",
+    enviando: "Enviando...",
+    cancelar: "Cancelar",
     reintentar: "Reintentar",
+    errorCampo: "Escribe un número entero de $0 o más.",
+    exito: (xp: number) => `¡Reparto enviado! Ganaste ${xp} XP.`,
+    yaCompletado:
+      "Este reto ya lo completaste. Puedes volver a verlo, pero tu XP no cambia.",
+    falla:
+      "No pudimos calcular tu resultado. Tu reparto sigue guardado. Intenta de nuevo.",
+    total: (total: number, salario: number, dif: number) =>
+      total > salario
+        ? `Tu reparto suma ${formatoPesos(total)}. Debe sumar exactamente ${formatoPesos(salario)}. Quita ${formatoPesos(dif)} e inténtalo de nuevo.`
+        : `Tu reparto suma ${formatoPesos(total)}. Debe sumar exactamente ${formatoPesos(salario)}. Agrega ${formatoPesos(dif)} e inténtalo de nuevo.`, // "Agrega" es NUEVO
+    revisaCampos: "Revisa los campos marcados.",
+    cuadra: "El reparto cuadra con tu salario.",
+  },
+
+  retro: {
+    basicoOk: "Cubriste lo básico: vivienda, comida y transporte.",
+    basicoFalta: (lista: string) => `Te faltó cubrir lo básico: ${lista}.`,
+    ahorroBajo: (p: string) =>
+      `Tu ahorro es del ${p}. Una referencia común es el 20 %.`,
+    ahorroCero: "Asignaste $0 a Ahorro. Intenta guardar una parte.",
+    ahorroAlto: "Tu ahorro supera la referencia común del 20 %.",
+    ahorroExacto: "Tu ahorro alcanza la referencia común del 20 %.",
+    ocioOk: (p: string) =>
+      `Tu dinero para Ocio (${p}) está dentro de lo recomendado.`,
+    ocioAlto: (p: string) =>
+      `Tu dinero para Ocio (${p}) está por encima de lo recomendado.`,
   },
 
   general: {

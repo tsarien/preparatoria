@@ -1,6 +1,14 @@
 import { T } from "../textos";
 import { SALARIO_SIMULADO } from "./dinero";
-import { billeteraDe, nivelDe, xpEnNivel, type Movimiento } from "./progreso";
+import { calcularPuntaje, type Retro } from "./puntaje";
+import {
+  billeteraDe,
+  nivelDe,
+  xpDelReto,
+  xpEnNivel,
+  type Movimiento,
+} from "./progreso";
+import { validarReparto, type Entradas, type Montos } from "./reparto";
 
 export type EstadoAutorizacion = "aprobada" | "pendiente" | "rechazada";
 
@@ -19,9 +27,19 @@ export type Cuenta = {
   creadaEn: string;
 };
 
+export type Resultado = {
+  puntaje: number;
+  xpGanado: number;
+  montos: Montos;
+  retro: Retro[];
+  enviadoEn: string;
+};
+
 export type Progreso = {
   xp: number;
   movimientos: Movimiento[];
+  resultado: Resultado | null;
+  avisoPracticaVisto: boolean;
 };
 
 export type Datos = {
@@ -37,7 +55,12 @@ export const datosVacios = (): Datos => ({
   progresos: {},
   sesion: null,
 });
-export const progresoInicial = (): Progreso => ({ xp: 0, movimientos: [] });
+export const progresoInicial = (): Progreso => ({
+  xp: 0,
+  movimientos: [],
+  resultado: null,
+  avisoPracticaVisto: false,
+});
 
 export type CodigoError =
   | "DATOS_INVALIDOS"
@@ -220,6 +243,8 @@ export type Personaje = {
   nivel: number;
   xp: number;
   xpEnNivel: number;
+  retoCompletado: boolean;
+  avisoPracticaVisto: boolean;
 };
 
 export function obtenerPersonaje(datos: Datos): Personaje {
@@ -232,5 +257,57 @@ export function obtenerPersonaje(datos: Datos): Personaje {
     nivel: nivelDe(p.xp),
     xp: p.xp,
     xpEnNivel: xpEnNivel(p.xp),
+    retoCompletado: p.resultado !== null,
+    avisoPracticaVisto: p.avisoPracticaVisto,
+  };
+}
+
+export function marcarAvisoVisto(datos: Datos): Datos {
+  const cuenta = cuentaActiva(datos);
+  const p = datos.progresos[cuenta.id] ?? progresoInicial();
+  return {
+    ...datos,
+    progresos: {
+      ...datos.progresos,
+      [cuenta.id]: { ...p, avisoPracticaVisto: true },
+    },
+  };
+}
+
+export function enviarReparto(
+  datos: Datos,
+  entradas: Entradas,
+  ahora: Date,
+): { datos: Datos; resultado: Resultado } {
+  const cuenta = cuentaActiva(datos);
+  const p = datos.progresos[cuenta.id] ?? progresoInicial();
+  if (p.resultado)
+    throw new ErrorDominio("RETO_COMPLETADO", T.reto.yaCompletado);
+  const v = validarReparto(entradas);
+  if (!v.ok)
+    throw new ErrorDominio(
+      "REPARTO_INCORRECTO",
+      v.mensaje,
+      v.tipo === "campo"
+        ? Object.fromEntries(v.camposInvalidos.map((c) => [c, v.mensaje]))
+        : undefined,
+    );
+  const { puntaje, retro } = calcularPuntaje(v.montos);
+  const xpGanado = xpDelReto(puntaje);
+  const resultado: Resultado = {
+    puntaje,
+    xpGanado,
+    montos: v.montos,
+    retro,
+    enviadoEn: ahora.toISOString(),
+  };
+  const nuevo: Progreso = {
+    ...p,
+    xp: p.xp + xpGanado,
+    resultado,
+  };
+  return {
+    datos: { ...datos, progresos: { ...datos.progresos, [cuenta.id]: nuevo } },
+    resultado,
   };
 }

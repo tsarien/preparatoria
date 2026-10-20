@@ -1,8 +1,11 @@
 import Box from "@mui/material/Box";
 import { SOLO_LECTORES } from "../../theme/accesibilidad";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { Link } from "react-router-dom";
 import { GlassCard } from "../../components/GlassCard";
 import { Mascota } from "../../components/Mascota";
+import { MessageAlert } from "../../components/MessageAlert";
 import { PixelButton } from "../../components/PixelButton";
 import { StateView } from "../../components/StateView";
 import { XpBar } from "../../components/XpBar";
@@ -37,6 +40,8 @@ export function PaginaPersonaje() {
   if (estado === "error" || !personaje)
     return <StateView tipo="falla" texto={T.personaje.errorCarga} accion={<PixelButton variante="secundario" onClick={recargar}>{T.reto.reintentar}</PixelButton>} />;
 
+  const completado = personaje.retoCompletado;
+
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "330px 1fr" }, gap: { xs: 2, md: 3 }, alignItems: "start" }}>
       <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 1.25 }}>
@@ -63,13 +68,17 @@ export function PaginaPersonaje() {
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.15fr 1fr" }, alignItems: "stretch", overflow: "hidden", borderRadius: "12px" }}>
             <Box sx={{ position: "relative", minHeight: { xs: 150, md: 300 } }}>
               <Box component="img" src="/img/sprites/reto-mercado.png" alt="" sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              {completado && (
+                <Box sx={{ position: "absolute", top: 10, right: 10, display: "flex", alignItems: "center", gap: 0.75, bgcolor: "rgba(14,11,42,.88)", border: `2px solid ${C.exito}`, borderRadius: "999px", px: 1.5, py: 0.5, fontWeight: 800 }} data-testid="insignia-completado">
+                  <CheckCircleIcon sx={{ color: C.exito, fontSize: 22 }} aria-hidden /> {T.personaje.completado}
+                </Box>
+              )}
             </Box>
             <Box sx={{ p: { xs: 2, md: 3 }, display: "flex", flexDirection: "column", justifyContent: "center", gap: 1.5 }}>
               <Box component="h3" sx={{ typography: "h1", fontSize: { xs: "1.5rem", md: "2.125rem" } }}>{T.personaje.retoTitulo}</Box>
               <Box sx={{ fontSize: "1.125rem" }}>{T.personaje.retoTexto}</Box>
-              {/* TEMPORAL: el reto se habilita en la siguiente versión. */}
-              <PixelButton disabled endIcon={<ArrowForwardIcon />}>{T.personaje.empezar}</PixelButton>
-              <Box sx={{ color: C.textoTenue }}>{T.personaje.retoPronto}</Box>
+              {completado && <MessageAlert tipo="aviso">{T.reto.yaCompletado}</MessageAlert>}
+              <PixelButton component={Link} to="/app/retos/distribuir-salario" endIcon={<ArrowForwardIcon />}>{T.personaje.empezar}</PixelButton>
             </Box>
           </Box>
         </GlassCard>

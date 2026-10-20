@@ -1,5 +1,10 @@
 import { XP_POR_NIVEL, type Categoria } from "./dinero";
 
+export const XP_MINIMO_RETO = 10;
+
+export const xpDelReto = (puntaje: number): number =>
+  Math.max(puntaje, XP_MINIMO_RETO);
+
 export const nivelDe = (xp: number): number =>
   Math.floor(xp / XP_POR_NIVEL) + 1;
 

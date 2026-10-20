@@ -1,8 +1,9 @@
-import type { Personaje } from "../dominio/cuentas";
+import type { Entradas } from "../dominio/reparto";
+import type { Personaje, Resultado } from "../dominio/cuentas";
 import { adaptadorHttp } from "./http-adapter";
 import { adaptadorMock } from "./mock-adapter";
 
-export type { Personaje };
+export type { Personaje, Resultado };
 export { ErrorApi } from "./errores";
 export type { CodigoApi } from "./errores";
 
@@ -40,6 +41,10 @@ export interface ApiClient {
     decision: "aprobar" | "rechazar",
   ): Promise<DecisionAutorizacion>;
   obtenerPersonaje(): Promise<Personaje>;
+  marcarAvisoPracticaVisto(): Promise<void>;
+  enviarReparto(
+    entradas: Entradas,
+  ): Promise<{ resultado: Resultado; personaje: Personaje }>;
 }
 
 export const api: ApiClient =

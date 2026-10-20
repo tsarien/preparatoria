@@ -1,4 +1,5 @@
 import * as dom from "../dominio/cuentas";
+import type { Entradas } from "../dominio/reparto";
 import type { ApiClient } from "./api-client";
 import { guardarDatos, leerDatos } from "./almacen";
 import { ErrorApi, type CodigoApi } from "./errores";
@@ -163,4 +164,19 @@ export const adaptadorMock: ApiClient = {
     }),
 
   obtenerPersonaje: () => operacion(() => dom.obtenerPersonaje(leerDatos())),
+
+  marcarAvisoPracticaVisto: () =>
+    operacion(() => {
+      guardarDatos(dom.marcarAvisoVisto(leerDatos()));
+    }),
+
+  enviarReparto: (entradas: Entradas) =>
+    operacion(() => {
+      const r = dom.enviarReparto(leerDatos(), entradas, new Date());
+      guardarDatos(r.datos);
+      return {
+        resultado: r.resultado,
+        personaje: dom.obtenerPersonaje(r.datos),
+      };
+    }),
 };

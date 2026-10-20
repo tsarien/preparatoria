@@ -6,6 +6,7 @@ import { PaginaIngresar } from "../../features/auth/PaginaIngresar";
 import { PaginaRegistro } from "../../features/auth/PaginaRegistro";
 import { PaginaAutorizacion } from "../../features/autorizacion/PaginaAutorizacion";
 import { PaginaPersonaje } from "../../features/personaje/PaginaPersonaje";
+import { PaginaReto } from "../../features/reto-salario/PaginaReto";
 import { PaginaNoEncontrada } from "../../features/auth/PaginaNoEncontrada";
 
 export function AppRoutes() {
@@ -20,6 +21,7 @@ export function AppRoutes() {
       </Route>
       <Route path="/app" element={<RutaProtegida><AuthLayout /></RutaProtegida>}>
         <Route index element={<PaginaPersonaje />} />
+        <Route path="retos/distribuir-salario" element={<PaginaReto />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>
