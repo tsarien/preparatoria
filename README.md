@@ -4,18 +4,10 @@ Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con 
 
 Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy solo existe la web app.
 
-## Estado de esta versión
-
-- Pantalla **Tu resultado** (`/app/resultado`): puntaje, XP ganada, tabla del reparto, retroalimentación y movimientos.
-- Movimientos del salario (ingreso y un gasto por categoría) y billetera actualizada.
-- Enlace «Mi resultado» en la barra de sesión y botón «Ver mi resultado» en el panel cuando el reto está completo.
-- Si el cálculo falla, el reparto queda guardado y se puede reintentar.
-- Al volver a abrir un reto completado, se ven los montos que se enviaron.
-
 ## Requisitos
 
 - Node.js LTS (probado con 22.22) y pnpm (probado con 10.28).
-- Librerías principales: React 19, TypeScript 5.9, Vite 8, Material UI 9 y React Router 7 (modo declarativo).
+- Librerías principales: React 19, TypeScript 5.9, Vite 8, Material UI 9, React Router 7 (modo declarativo) y Vitest 5 + Testing Library.
 
 ## Instalar y ejecutar
 
@@ -24,11 +16,12 @@ pnpm install
 pnpm dev            # http://localhost:5173
 ```
 
-## Calidad
+## Pruebas y calidad
 
 ```bash
 pnpm lint
 pnpm typecheck
+pnpm test
 ```
 
 ## Construir y ver el resultado final
@@ -53,10 +46,14 @@ El prototipo trae precargada esta cuenta: un estudiante con la autorización del
 | `estudiante.prueba@ejemplo.test` | `prueba-2026` |
 
 - **Empezar de nuevo:** los datos viven solo en el navegador. Abre el enlace en una ventana de incógnito o borra los datos del sitio, y la cuenta vuelve a su estado inicial.
-- **Si algo no carga** y ya habías usado el prototipo en este navegador, borra los datos del sitio: el formato de los datos guardados cambió en esta versión.
 - **Registro de un menor:** como no hay correo real, la pantalla «Esperando autorización» muestra el enlace «Abrir el enlace del acudiente (simulado)», que lleva a `/autorizacion/:token`.
 
 Usa siempre datos ficticios.
+
+## Qué es provisional
+
+- **El cálculo del puntaje y los mensajes** (umbrales en `src/dominio/puntaje.ts`). Con el reparto de ejemplo ($450.000 / $300.000 / $120.000 / $200.000 / $130.000) da 60 puntos y +60 XP.
+- La seguridad del adaptador simulado (hash en el navegador) es solo de demostración.
 
 ## Estructura
 
@@ -67,5 +64,4 @@ preparatoria/web-app/
   src/components/
   src/features/
   src/app/
-  src/theme/
 ```
