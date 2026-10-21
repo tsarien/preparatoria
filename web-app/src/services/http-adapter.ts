@@ -15,5 +15,7 @@ export const adaptadorHttp: ApiClient = {
   decidirAutorizacion: sinImplementar,
   obtenerPersonaje: sinImplementar,
   marcarAvisoPracticaVisto: sinImplementar,
+  obtenerBorrador: sinImplementar,
   enviarReparto: sinImplementar,
+  obtenerResultado: sinImplementar,
 };

@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { GlassCard } from "../../components/GlassCard";
 import { Mascota } from "../../components/Mascota";
 import { MessageAlert, type TipoMensaje } from "../../components/MessageAlert";
@@ -54,6 +54,7 @@ export function PaginaReto() {
 
 function FormularioReto({ personaje }: { personaje: Personaje }) {
   const { actualizar } = usePersonaje();
+  const navegar = useNavigate();
   const [entradas, setEntradas] = useState<Entradas>(entradasVacias());
   const [errCampos, setErrCampos] = useState<
     Partial<Record<Categoria, string>>
@@ -64,6 +65,7 @@ function FormularioReto({ personaje }: { personaje: Personaje }) {
       : null,
   );
   const [enviando, setEnviando] = useState(false);
+  const [falla, setFalla] = useState(false);
   const [mostrarAviso] = useState(() => !personaje.avisoPracticaVisto);
   const iniciado = useRef(false);
 
@@ -74,6 +76,24 @@ function FormularioReto({ personaje }: { personaje: Personaje }) {
       api
         .marcarAvisoPracticaVisto()
         .then(() => actualizar({ avisoPracticaVisto: true }))
+        .catch(() => undefined);
+    }
+    if (personaje.retoCompletado) {
+      api
+        .obtenerResultado()
+        .then((r) => {
+          if (r.resultado)
+            setEntradas(
+              Object.fromEntries(
+                CATEGORIAS.map((c) => [c, String(r.resultado!.montos[c])]),
+              ) as Entradas,
+            );
+        })
+        .catch(() => undefined);
+    } else {
+      api
+        .obtenerBorrador()
+        .then((b) => b && setEntradas(b))
         .catch(() => undefined);
     }
   }, [personaje, actualizar]);
@@ -92,6 +112,7 @@ function FormularioReto({ personaje }: { personaje: Personaje }) {
   async function enviar() {
     if (enviando) return;
     setAlerta(null);
+    setFalla(false);
 
     const v = validarReparto(entradas, salario);
     if (!v.ok) {
@@ -118,12 +139,12 @@ function FormularioReto({ personaje }: { personaje: Personaje }) {
     try {
       const r = await api.enviarReparto(entradas);
       actualizar(r.personaje);
-      setAlerta({ tipo: "exito", texto: T.reto.exito(r.resultado.xpGanado) });
-      setEnviando(false);
+      navegar("/app/resultado", { state: { exito: r.resultado.xpGanado } });
     } catch (e) {
       setEnviando(false);
       const err = e instanceof ErrorApi ? e : null;
-      if (err?.codigo === "RETO_COMPLETADO")
+      if (err?.codigo === "FALLA_SERVICIO") setFalla(true);
+      else if (err?.codigo === "RETO_COMPLETADO")
         setAlerta({ tipo: "aviso", texto: err.message });
       else
         setAlerta({
@@ -203,73 +224,94 @@ function FormularioReto({ personaje }: { personaje: Personaje }) {
         )}
       </Box>
 
-      <Box
-        component="form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void enviar();
-        }}
-        noValidate
-      >
-        <SalaryMeter
-          total={total}
-          salario={salario}
-          porCategoria={porCategoria}
-        />
-        {alerta && (
-          <Box sx={{ mt: 1.5 }}>
-            <MessageAlert tipo={alerta.tipo} data-testid="alerta-reto">
-              {alerta.texto}
+      {falla ? (
+        <StateView
+          tipo="falla"
+          sinTarjeta
+          texto={
+            <MessageAlert tipo="error" data-testid="falla-servicio">
+              {T.reto.falla}
             </MessageAlert>
+          }
+          accion={
+            <PixelButton
+              variante="secundario"
+              onClick={() => enviar()}
+              disabled={enviando}
+            >
+              {enviando ? T.reto.enviando : T.reto.reintentar}
+            </PixelButton>
+          }
+        />
+      ) : (
+        <Box
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void enviar();
+          }}
+          noValidate
+        >
+          <SalaryMeter
+            total={total}
+            salario={salario}
+            porCategoria={porCategoria}
+          />
+          {alerta && (
+            <Box sx={{ mt: 1.5 }}>
+              <MessageAlert tipo={alerta.tipo} data-testid="alerta-reto">
+                {alerta.texto}
+              </MessageAlert>
+            </Box>
+          )}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "repeat(5, 1fr)" },
+              gap: { xs: 1, md: 1.5 },
+              mt: 2,
+            }}
+          >
+            {CATEGORIAS.map((c) => (
+              <TarjetaCategoria
+                key={c}
+                categoria={c}
+                valor={entradas[c]}
+                error={errCampos[c]}
+                salario={salario}
+                onChange={(v) => cambiar(c, v)}
+              />
+            ))}
           </Box>
-        )}
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(5, 1fr)" },
-            gap: { xs: 1, md: 1.5 },
-            mt: 2,
-          }}
-        >
-          {CATEGORIAS.map((c) => (
-            <TarjetaCategoria
-              key={c}
-              categoria={c}
-              valor={entradas[c]}
-              error={errCampos[c]}
-              salario={salario}
-              onChange={(v) => cambiar(c, v)}
-            />
-          ))}
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: { xs: "column", md: "row" },
-            justifyContent: "center",
-            gap: 1.5,
-            mt: 2.5,
-          }}
-        >
-          <PixelButton
-            type="submit"
-            disabled={enviando}
-            endIcon={<ArrowForwardIcon />}
-            sx={{ minWidth: { md: 360 } }}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", md: "row" },
+              justifyContent: "center",
+              gap: 1.5,
+              mt: 2.5,
+            }}
           >
-            {enviando ? T.reto.enviando : T.reto.enviar}
-          </PixelButton>
-          <PixelButton
-            variante="secundario"
-            component={Link}
-            to="/app"
-            disabled={enviando}
-            sx={{ minWidth: { md: 220 } }}
-          >
-            {T.reto.cancelar}
-          </PixelButton>
+            <PixelButton
+              type="submit"
+              disabled={enviando}
+              endIcon={<ArrowForwardIcon />}
+              sx={{ minWidth: { md: 360 } }}
+            >
+              {enviando ? T.reto.enviando : T.reto.enviar}
+            </PixelButton>
+            <PixelButton
+              variante="secundario"
+              component={Link}
+              to="/app"
+              disabled={enviando}
+              sx={{ minWidth: { md: 220 } }}
+            >
+              {T.reto.cancelar}
+            </PixelButton>
+          </Box>
         </Box>
-      </Box>
+      )}
     </GlassCard>
   );
 }

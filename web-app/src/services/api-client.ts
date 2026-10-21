@@ -1,9 +1,9 @@
 import type { Entradas } from "../dominio/reparto";
-import type { Personaje, Resultado } from "../dominio/cuentas";
+import type { Personaje, Resultado, VistaResultado } from "../dominio/cuentas";
 import { adaptadorHttp } from "./http-adapter";
 import { adaptadorMock } from "./mock-adapter";
 
-export type { Personaje, Resultado };
+export type { Personaje, Resultado, VistaResultado };
 export { ErrorApi } from "./errores";
 export type { CodigoApi } from "./errores";
 
@@ -42,9 +42,11 @@ export interface ApiClient {
   ): Promise<DecisionAutorizacion>;
   obtenerPersonaje(): Promise<Personaje>;
   marcarAvisoPracticaVisto(): Promise<void>;
+  obtenerBorrador(): Promise<Entradas | null>;
   enviarReparto(
     entradas: Entradas,
   ): Promise<{ resultado: Resultado; personaje: Personaje }>;
+  obtenerResultado(): Promise<VistaResultado>;
 }
 
 export const api: ApiClient =

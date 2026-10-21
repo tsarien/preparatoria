@@ -170,13 +170,28 @@ export const adaptadorMock: ApiClient = {
       guardarDatos(dom.marcarAvisoVisto(leerDatos()));
     }),
 
+  obtenerBorrador: async () => {
+    try {
+      const d = leerDatos();
+      const c = dom.cuentaActiva(d);
+      return d.progresos[c.id]?.borrador ?? null;
+    } catch {
+      return null;
+    }
+  },
+
   enviarReparto: (entradas: Entradas) =>
     operacion(() => {
-      const r = dom.enviarReparto(leerDatos(), entradas, new Date());
+      let datos = leerDatos();
+      datos = dom.guardarBorrador(datos, entradas);
+      guardarDatos(datos);
+      const r = dom.enviarReparto(datos, entradas, new Date());
       guardarDatos(r.datos);
       return {
         resultado: r.resultado,
         personaje: dom.obtenerPersonaje(r.datos),
       };
     }),
+
+  obtenerResultado: () => operacion(() => dom.obtenerResultado(leerDatos())),
 };

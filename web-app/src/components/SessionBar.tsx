@@ -6,6 +6,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import BarChartIcon from "@mui/icons-material/BarChart";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { formatoPesos } from "../dominio/dinero";
@@ -140,6 +141,16 @@ export function SessionBar({ alCerrarSesion }: { alCerrarSesion: () => void }) {
         })}
       >
         <PersonOutlinedIcon aria-hidden /> {T.barra.personaje}
+      </Box>
+      <Box
+        component={NavLink}
+        to="/app/resultado"
+        sx={{ ...enlaceSx(false) }}
+        style={({ isActive }) => ({
+          borderBottomColor: isActive ? C.turquesa : "transparent",
+        })}
+      >
+        <BarChartIcon aria-hidden /> {T.barra.resultado}
       </Box>
     </>
   );

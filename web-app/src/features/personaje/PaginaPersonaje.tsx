@@ -78,7 +78,11 @@ export function PaginaPersonaje() {
               <Box component="h3" sx={{ typography: "h1", fontSize: { xs: "1.5rem", md: "2.125rem" } }}>{T.personaje.retoTitulo}</Box>
               <Box sx={{ fontSize: "1.125rem" }}>{T.personaje.retoTexto}</Box>
               {completado && <MessageAlert tipo="aviso">{T.reto.yaCompletado}</MessageAlert>}
-              <PixelButton component={Link} to="/app/retos/distribuir-salario" endIcon={<ArrowForwardIcon />}>{T.personaje.empezar}</PixelButton>
+              {completado ? (
+                <PixelButton component={Link} to="/app/resultado" endIcon={<ArrowForwardIcon />}>{T.personaje.verResultado}</PixelButton>
+              ) : (
+                <PixelButton component={Link} to="/app/retos/distribuir-salario" endIcon={<ArrowForwardIcon />}>{T.personaje.empezar}</PixelButton>
+              )}
             </Box>
           </Box>
         </GlassCard>

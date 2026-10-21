@@ -156,7 +156,6 @@ export function PaginaRegistro() {
           >
             {T.registro.esperandoMensaje}
           </Box>
-
           {enlaceAcudiente && (
             <Box sx={{ mb: 2 }}>
               <Box

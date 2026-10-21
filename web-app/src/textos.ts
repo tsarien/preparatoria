@@ -78,6 +78,7 @@ export const T = {
 
   barra: {
     personaje: "Mi personaje",
+    resultado: "Mi resultado",
     hola: (nombre: string) => `Hola, ${nombre}`,
     billetera: "Billetera",
     nivel: (n: number) => `Nivel ${n}`,
@@ -100,6 +101,7 @@ export const T = {
     retoTexto: "Reparte tu salario en cinco categorías.",
     empezar: "Empezar reto",
     completado: "Completado",
+    verResultado: "Ver mi resultado",
     proximamente: "Próximamente",
     estafas: "Detectar estafas",
     arriendo: "Contrato de arriendo",
@@ -132,9 +134,30 @@ export const T = {
     total: (total: number, salario: number, dif: number) =>
       total > salario
         ? `Tu reparto suma ${formatoPesos(total)}. Debe sumar exactamente ${formatoPesos(salario)}. Quita ${formatoPesos(dif)} e inténtalo de nuevo.`
-        : `Tu reparto suma ${formatoPesos(total)}. Debe sumar exactamente ${formatoPesos(salario)}. Agrega ${formatoPesos(dif)} e inténtalo de nuevo.`, // "Agrega" es NUEVO
+        : `Tu reparto suma ${formatoPesos(total)}. Debe sumar exactamente ${formatoPesos(salario)}. Agrega ${formatoPesos(dif)} e inténtalo de nuevo.`,
     revisaCampos: "Revisa los campos marcados.",
     cuadra: "El reparto cuadra con tu salario.",
+  },
+
+  resultado: {
+    titulo: "Tu resultado",
+    puntaje: "Puntaje",
+    xpGanado: (xp: number) => `+${xp} XP`,
+    nota: "Si vuelves a enviar este reto, tu XP no cambia.",
+    categoria: "Categoría",
+    monto: "Monto",
+    porcentaje: "% del salario",
+    retro: "Retroalimentación",
+    movimientos: "Movimientos",
+    fecha: "Fecha",
+    descripcion: "Descripción",
+    volver: "Volver a mi personaje",
+    vacio:
+      "Aún no tienes movimientos. Completa tu primer reto para verlos aquí.",
+    empezar: "Empezar reto",
+    cargando: "Cargando tu resultado...",
+    ingresoSalario: "Ingreso de salario",
+    tuReparto: "Tu reparto",
   },
 
   retro: {

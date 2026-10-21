@@ -1,8 +1,9 @@
 import { T } from "../textos";
-import { SALARIO_SIMULADO } from "./dinero";
+import { SALARIO_SIMULADO, type Categoria } from "./dinero";
 import { calcularPuntaje, type Retro } from "./puntaje";
 import {
   billeteraDe,
+  crearMovimientos,
   nivelDe,
   xpDelReto,
   xpEnNivel,
@@ -40,6 +41,7 @@ export type Progreso = {
   movimientos: Movimiento[];
   resultado: Resultado | null;
   avisoPracticaVisto: boolean;
+  borrador: Entradas | null;
 };
 
 export type Datos = {
@@ -60,6 +62,7 @@ export const progresoInicial = (): Progreso => ({
   movimientos: [],
   resultado: null,
   avisoPracticaVisto: false,
+  borrador: null,
 });
 
 export type CodigoError =
@@ -274,6 +277,39 @@ export function marcarAvisoVisto(datos: Datos): Datos {
   };
 }
 
+export function guardarBorrador(
+  datos: Datos,
+  entradas: Entradas | null,
+): Datos {
+  const cuenta = cuentaActiva(datos);
+  const p = datos.progresos[cuenta.id] ?? progresoInicial();
+  return {
+    ...datos,
+    progresos: {
+      ...datos.progresos,
+      [cuenta.id]: { ...p, borrador: entradas },
+    },
+  };
+}
+
+export type VistaResultado = {
+  resultado: Resultado | null;
+  movimientos: Movimiento[];
+  salario: number;
+};
+
+export function obtenerResultado(datos: Datos): VistaResultado {
+  const cuenta = cuentaActiva(datos);
+  const p = datos.progresos[cuenta.id] ?? progresoInicial();
+  return {
+    resultado: p.resultado,
+    movimientos: p.movimientos,
+    salario: SALARIO_SIMULADO,
+  };
+}
+
+export type CategoriaClave = Categoria;
+
 export function enviarReparto(
   datos: Datos,
   entradas: Entradas,
@@ -304,7 +340,9 @@ export function enviarReparto(
   const nuevo: Progreso = {
     ...p,
     xp: p.xp + xpGanado,
+    movimientos: crearMovimientos(v.montos, ahora),
     resultado,
+    borrador: null,
   };
   return {
     datos: { ...datos, progresos: { ...datos.progresos, [cuenta.id]: nuevo } },

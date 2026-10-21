@@ -1,19 +1,16 @@
 # preparatorIA — Prototipo navegable
 
-Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor**: el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
+Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor** el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
 
 Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy solo existe la web app.
 
 ## Estado de esta versión
 
-- Reto **Distribuye tu primer salario** (`/app/retos/distribuir-salario`): repartir $1.200.000 entre Vivienda, Comida, Transporte, Ahorro y Ocio.
-- Medidor en vivo de lo repartido («Faltan» o «Sobran») y porcentaje por categoría.
-- Validación de los montos (vacío, negativo, decimal) y del total, con un mensaje que dice cuánto quitar o agregar.
-- Aviso de dinero de práctica la primera vez que se abre el reto.
-- Cálculo del **puntaje** y de la **XP** al enviar; la barra de sesión se actualiza.
-- El reto se completa una sola vez: reenviarlo no vuelve a sumar XP.
-
-**Próximo paso:** la pantalla de resultado con la retroalimentación y los movimientos.
+- Pantalla **Tu resultado** (`/app/resultado`): puntaje, XP ganada, tabla del reparto, retroalimentación y movimientos.
+- Movimientos del salario (ingreso y un gasto por categoría) y billetera actualizada.
+- Enlace «Mi resultado» en la barra de sesión y botón «Ver mi resultado» en el panel cuando el reto está completo.
+- Si el cálculo falla, el reparto queda guardado y se puede reintentar.
+- Al volver a abrir un reto completado, se ven los montos que se enviaron.
 
 ## Requisitos
 
@@ -45,7 +42,7 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 
 ## Rutas
 
-`/ingresar`, `/registro`, `/autorizacion/:token`, `/app` y `/app/retos/distribuir-salario`.
+`/ingresar`, `/registro`, `/autorizacion/:token`, `/app`, `/app/retos/distribuir-salario` y `/app/resultado`.
 
 ## Usuario de prueba
 
@@ -61,19 +58,14 @@ El prototipo trae precargada esta cuenta: un estudiante con la autorización del
 
 Usa siempre datos ficticios.
 
-## Qué es provisional
-
-- **El cálculo del puntaje y los mensajes** (umbrales en `src/dominio/puntaje.ts`). Con el reparto de ejemplo ($450.000 / $300.000 / $120.000 / $200.000 / $130.000) da 60 puntos y +60 XP.
-- La seguridad del adaptador simulado (hash en el navegador) es solo de demostración.
-
 ## Estructura
 
 ```
 preparatoria/web-app/
-  src/dominio/      reglas del MVP, sin React
-  src/services/     api-client, adaptador simulado y adaptador http
-  src/components/   componentes propios sobre Material UI
-  src/features/     una carpeta por pantalla o flujo
-  src/app/          rutas, layouts y guardas
-  src/theme/        colores y tema de Material UI
+  src/dominio/
+  src/services/
+  src/components/
+  src/features/
+  src/app/
+  src/theme/
 ```
