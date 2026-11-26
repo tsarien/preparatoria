@@ -1,0 +1,22 @@
+table:
+  name: personajes
+  schema: public
+object_relationships:
+  - name: reparto
+    using:
+      foreign_key_constraint_on:
+        column: personaje_id
+        table:
+          name: repartos
+          schema: public
+  - name: usuario
+    using:
+      foreign_key_constraint_on: usuario_id
+array_relationships:
+  - name: movimientos
+    using:
+      foreign_key_constraint_on:
+        column: personaje_id
+        table:
+          name: movimientos
+          schema: public

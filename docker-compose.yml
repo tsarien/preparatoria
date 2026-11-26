@@ -1,0 +1,19 @@
+# Servicios locales de preparatorIA.
+# Hasura GraphQL Engine v2 corre en Docker y se conecta a PostgreSQL en Neon.
+# Los valores secretos se leen del archivo .env (no se sube a Git). Ver .env.example.
+services:
+  hasura:
+    image: hasura/graphql-engine:v2.51.6
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      # Base de datos en Neon. Hasura guarda ahí su metadata (esquema hdb_catalog)
+      # y la conecta como la fuente "default".
+      HASURA_GRAPHQL_DATABASE_URL: ${DATABASE_URL}
+      # Clave privada: solo la conocen la consola de Hasura y, más adelante, el core (NestJS).
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
+      # Consola web en http://localhost:8080 (solo para desarrollo).
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log

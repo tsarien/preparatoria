@@ -1,0 +1,6 @@
+- "!include public_autorizaciones.yaml"
+- "!include public_movimientos.yaml"
+- "!include public_personajes.yaml"
+- "!include public_reparto_montos.yaml"
+- "!include public_repartos.yaml"
+- "!include public_usuarios.yaml"

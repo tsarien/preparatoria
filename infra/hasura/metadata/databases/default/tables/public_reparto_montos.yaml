@@ -1,0 +1,7 @@
+table:
+  name: reparto_montos
+  schema: public
+object_relationships:
+  - name: reparto
+    using:
+      foreign_key_constraint_on: reparto_id

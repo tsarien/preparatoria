@@ -1,0 +1,18 @@
+table:
+  name: usuarios
+  schema: public
+object_relationships:
+  - name: autorizacion
+    using:
+      foreign_key_constraint_on:
+        column: usuario_id
+        table:
+          name: autorizaciones
+          schema: public
+  - name: personaje
+    using:
+      foreign_key_constraint_on:
+        column: usuario_id
+        table:
+          name: personajes
+          schema: public

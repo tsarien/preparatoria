@@ -1,0 +1,10 @@
+table:
+  name: movimientos
+  schema: public
+object_relationships:
+  - name: personaje
+    using:
+      foreign_key_constraint_on: personaje_id
+  - name: reparto
+    using:
+      foreign_key_constraint_on: reparto_id

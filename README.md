@@ -2,7 +2,7 @@
 
 Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor** el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
 
-Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy solo existe la web app.
+Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy existen la web app y la base de datos con Hasura; el core service está pendiente.
 
 ## Requisitos
 
@@ -33,6 +33,30 @@ pnpm preview        # http://localhost:4173
 
 El prototipo se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `web-app`; `web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`.
 
+## Base de datos y Hasura
+
+PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se conecta a Neon. Requiere Docker Desktop y [Hasura CLI v2.51.6](https://github.com/hasura/graphql-engine/releases/tag/v2.51.6).
+
+1. Copia `.env.example` como `.env` y completa la cadena de conexión **directa** de Neon (sin `-pooler`) y una clave privada para Hasura. El `.env` nunca se sube a Git.
+2. Levanta Hasura (consola en http://localhost:8080, pide la clave privada):
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Aplica las migraciones y la metadata desde `infra/hasura`:
+
+   ```bash
+   cd infra/hasura
+   hasura migrate apply --database-name default --envfile ../../.env
+   hasura metadata apply --envfile ../../.env
+   ```
+
+| Carpeta | Contenido |
+| --- | --- |
+| `infra/hasura/migrations/` | SQL versionado: las 6 tablas del modelo (usuarios, autorizaciones, personajes, repartos, reparto_montos y movimientos) |
+| `infra/hasura/metadata/` | Configuración de Hasura: tablas rastreadas y relaciones |
+
 ## Rutas
 
 `/ingresar`, `/registro`, `/autorizacion/:token`, `/app`, `/app/retos/distribuir-salario` y `/app/resultado`.
@@ -58,10 +82,13 @@ Usa siempre datos ficticios.
 ## Estructura
 
 ```
-preparatoria/web-app/
-  src/dominio/
-  src/services/
-  src/components/
-  src/features/
-  src/app/
+preparatoria/
+  web-app/
+    src/dominio/
+    src/services/
+    src/components/
+    src/features/
+    src/app/
+  infra/hasura/       migraciones SQL y metadata de Hasura
+  docker-compose.yml  Hasura local conectado a Neon
 ```
