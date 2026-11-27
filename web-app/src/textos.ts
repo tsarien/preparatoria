@@ -156,7 +156,6 @@ export const T = {
       "Aún no tienes movimientos. Completa tu primer reto para verlos aquí.",
     empezar: "Empezar reto",
     cargando: "Cargando tu resultado...",
-    ingresoSalario: "Ingreso de salario",
     tuReparto: "Tu reparto",
   },
 
@@ -177,7 +176,6 @@ export const T = {
   general: {
     paginaNoExiste: "No encontramos esta página.",
     volverInicio: "Volver al inicio",
-    cargando: "Cargando...",
     errorInesperado: "Algo salió mal. Intenta de nuevo.",
   },
 } as const;

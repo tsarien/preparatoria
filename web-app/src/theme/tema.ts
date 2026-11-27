@@ -16,9 +16,15 @@ export const tema = createTheme({
   },
   shape: { borderRadius: 10 },
   typography: {
-    fontFamily: '"Nunito Variable", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    fontFamily:
+      '"Nunito Variable", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     fontSize: 16,
-    h1: { fontWeight: 800, fontSize: "2.5rem", lineHeight: 1.1, letterSpacing: "-0.01em" },
+    h1: {
+      fontWeight: 800,
+      fontSize: "2.5rem",
+      lineHeight: 1.1,
+      letterSpacing: "-0.01em",
+    },
     h2: { fontWeight: 800, fontSize: "1.75rem", lineHeight: 1.15 },
     h3: { fontWeight: 800, fontSize: "1.375rem", lineHeight: 1.2 },
     body1: { fontSize: "1rem" },
@@ -34,13 +40,20 @@ export const tema = createTheme({
           background: `linear-gradient(rgba(14,11,42,.62), rgba(14,11,42,.76)), url(/img/paisaje-noche.jpg) center bottom / cover fixed no-repeat #0E0B2A`,
         },
         "img.pixel": { imageRendering: "pixelated" },
-        "*:focus-visible": { outline: `3px solid ${C.turquesa}`, outlineOffset: 2 },
+        "*:focus-visible": {
+          outline: `3px solid ${C.turquesa}`,
+          outlineOffset: 2,
+        },
         "@media (prefers-reduced-motion: reduce)": {
-          "*, *::before, *::after": { animationDuration: "0.01ms !important", animationIterationCount: "1 !important", transitionDuration: "0.01ms !important", scrollBehavior: "auto !important" },
+          "*, *::before, *::after": {
+            animationDuration: "0.01ms !important",
+            animationIterationCount: "1 !important",
+            transitionDuration: "0.01ms !important",
+            scrollBehavior: "auto !important",
+          },
         },
         a: { color: C.enlace },
       },
     },
-    MuiButtonBase: { defaultProps: { disableRipple: false } },
   },
 });

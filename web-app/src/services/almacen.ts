@@ -15,7 +15,9 @@ export function leerJson<T>(clave: string, porDefecto: T): T {
 export function guardarJson(clave: string, valor: unknown): void {
   try {
     localStorage.setItem(clave, JSON.stringify(valor));
-  } catch {}
+  } catch {
+    /* el navegador no permite guardar */
+  }
 }
 
 export const leerDatos = (): Datos => {

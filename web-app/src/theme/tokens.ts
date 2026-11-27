@@ -10,7 +10,6 @@ export const C = {
   exito: "#2BB673",
   error: "#E5484D",
   panel: "#1A173E",
-  panelSuave: "#221E4F",
   borde: "#6C4DFF",
   textoTenue: "#C9C6E8",
   enlace: "#A996FF",

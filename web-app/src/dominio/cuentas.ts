@@ -1,5 +1,5 @@
 import { T } from "../textos";
-import { SALARIO_SIMULADO, type Categoria } from "./dinero";
+import { SALARIO_SIMULADO } from "./dinero";
 import { calcularPuntaje, type Retro } from "./puntaje";
 import {
   billeteraDe,
@@ -307,8 +307,6 @@ export function obtenerResultado(datos: Datos): VistaResultado {
     salario: SALARIO_SIMULADO,
   };
 }
-
-export type CategoriaClave = Categoria;
 
 export function enviarReparto(
   datos: Datos,
