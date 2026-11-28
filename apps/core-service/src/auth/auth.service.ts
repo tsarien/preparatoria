@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { hash } from "@node-rs/argon2";
-import { createHash, randomBytes } from "node:crypto";
 import { datosInvalidos } from "../comun/errores-api.js";
+import { hashDelToken, nuevoToken } from "../comun/tokens.js";
 import { edadEn, MAYORIA_DE_EDAD } from "../dominio/edad.js";
 import { ErrorHasura } from "../hasura/errores.js";
 import { HasuraService } from "../hasura/hasura.service.js";
@@ -16,8 +16,6 @@ const MUTACION_REGISTRO = `
 export type RespuestaRegistro =
   | { estadoAutorizacion: "PENDIENTE"; enlaceAutorizacion: string; mensaje: string }
   | { estadoAutorizacion: "NO_REQUERIDA"; mensaje: string };
-
-export const hashDelToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 @Injectable()
 export class AuthService {
@@ -34,7 +32,7 @@ export class AuthService {
       throw datosInvalidos([{ campo: "correoAcudiente", mensaje: "Escribe el correo de tu acudiente para continuar." }]);
     }
 
-    const token = esMenor ? randomBytes(32).toString("base64url") : null;
+    const token = esMenor ? nuevoToken() : null;
     const usuario = {
       nombre: datos.nombre,
       correo: datos.correo,

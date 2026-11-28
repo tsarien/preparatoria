@@ -47,6 +47,8 @@ pnpm start:core     # ejecuta la versión compilada
 | --- | --- | --- |
 | `GET /api/health` | — | Estado del core, Hasura y Neon |
 | `POST /api/auth/registro` | E01 | Crea el usuario y su personaje; si es menor, la autorización PENDIENTE y el enlace de prueba |
+| `GET /api/autorizaciones/:token` | E02 | El acudiente ve la solicitud (solo el primer nombre del estudiante) |
+| `POST /api/autorizaciones/:token/decision` | E03 | El acudiente aprueba o rechaza; el enlace sirve una sola vez |
 
 Los errores responden `{ codigo, mensaje, detalles? }` con los códigos HTTP de la Semana 04 (400, 409, 500…).
 
@@ -118,6 +120,7 @@ preparatoria/
       src/app/
     core-service/
       src/auth/       registro (y luego login y logout)
+      src/autorizaciones/  solicitud y decisión del acudiente
       src/comun/      formato de errores y validación de datos de entrada
       src/config/     lectura y validación del .env
       src/dominio/    reglas puras (edad)
