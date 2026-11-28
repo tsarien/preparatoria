@@ -1,0 +1,40 @@
+export type Entorno = {
+  PORT: number;
+  HASURA_GRAPHQL_URL: string;
+  HASURA_GRAPHQL_ADMIN_SECRET: string;
+};
+
+export function validarEntorno(crudo: Record<string, unknown>): Entorno {
+  const errores: string[] = [];
+
+  const texto = (clave: string): string => {
+    const valor = crudo[clave];
+    if (typeof valor !== "string" || valor.trim() === "") {
+      errores.push(`Falta ${clave}.`);
+      return "";
+    }
+    return valor.trim();
+  };
+
+  const url = texto("HASURA_GRAPHQL_URL");
+  if (url && !/^https?:\/\/\S+$/.test(url)) {
+    errores.push("HASURA_GRAPHQL_URL debe empezar con http:// o https://.");
+  }
+
+  const secreto = texto("HASURA_GRAPHQL_ADMIN_SECRET");
+
+  const puerto = Number(crudo.PORT ?? 3000);
+  if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
+    errores.push("PORT debe ser un número entero entre 1 y 65535.");
+  }
+
+  if (errores.length > 0) {
+    throw new Error(`Configuración inválida en .env:\n- ${errores.join("\n- ")}`);
+  }
+
+  return {
+    PORT: puerto,
+    HASURA_GRAPHQL_URL: url,
+    HASURA_GRAPHQL_ADMIN_SECRET: secreto,
+  };
+}
