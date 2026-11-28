@@ -2,7 +2,10 @@ export type Entorno = {
   PORT: number;
   HASURA_GRAPHQL_URL: string;
   HASURA_GRAPHQL_ADMIN_SECRET: string;
+  CORS_ORIGENES: string[];
 };
+
+const CORS_POR_DEFECTO = "http://localhost:5173,http://localhost:4173";
 
 export function validarEntorno(crudo: Record<string, unknown>): Entorno {
   const errores: string[] = [];
@@ -28,6 +31,16 @@ export function validarEntorno(crudo: Record<string, unknown>): Entorno {
     errores.push("PORT debe ser un número entero entre 1 y 65535.");
   }
 
+  const origenes = String(crudo.CORS_ORIGENES ?? CORS_POR_DEFECTO)
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  for (const origen of origenes) {
+    if (!/^https?:\/\/[^/\s]+$/.test(origen)) {
+      errores.push(`CORS_ORIGENES: "${origen}" debe ser como http://dominio:puerto, sin ruta ni / final.`);
+    }
+  }
+
   if (errores.length > 0) {
     throw new Error(`Configuración inválida en .env:\n- ${errores.join("\n- ")}`);
   }
@@ -36,5 +49,6 @@ export function validarEntorno(crudo: Record<string, unknown>): Entorno {
     PORT: puerto,
     HASURA_GRAPHQL_URL: url,
     HASURA_GRAPHQL_ADMIN_SECRET: secreto,
+    CORS_ORIGENES: origenes,
   };
 }

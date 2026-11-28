@@ -35,7 +35,7 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 
 ## Core service (NestJS)
 
-API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`. Lee su configuración del `.env` de la raíz (`HASURA_GRAPHQL_URL`, `HASURA_GRAPHQL_ADMIN_SECRET` y, opcional, `PORT`) y no arranca si falta alguna.
+API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`. Lee su configuración del `.env` de la raíz (`HASURA_GRAPHQL_URL`, `HASURA_GRAPHQL_ADMIN_SECRET` y, opcionales, `PORT` y `CORS_ORIGENES`) y no arranca si falta alguna. Solo acepta llamadas desde el navegador de las páginas listadas en `CORS_ORIGENES` (por defecto, la web app en los puertos 5173 y 4173).
 
 ```bash
 pnpm dev:core       # http://localhost:3000/api/health (se reinicia al guardar; requiere Hasura encendido)
