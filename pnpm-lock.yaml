@@ -8,7 +8,7 @@ importers:
 
   .: {}
 
-  web-app:
+  apps/web-app:
     dependencies:
       '@emotion/react':
         specifier: ^11.14.0

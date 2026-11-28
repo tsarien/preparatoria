@@ -31,7 +31,7 @@ pnpm build
 pnpm preview        # http://localhost:4173
 ```
 
-El prototipo se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `web-app`; `web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`.
+El prototipo se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `apps/web-app`; `apps/web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`.
 
 ## Base de datos y Hasura
 
@@ -92,12 +92,13 @@ Usa siempre datos ficticios.
 
 ```
 preparatoria/
-  web-app/
-    src/dominio/
-    src/services/
-    src/components/
-    src/features/
-    src/app/
-  infra/hasura/       migraciones SQL y metadata de Hasura
+  apps/
+    web-app/
+      src/dominio/
+      src/services/
+      src/components/
+      src/features/
+      src/app/
+  infra/hasura/       migraciones SQL, metadata y seeds de Hasura
   docker-compose.yml  Hasura local conectado a Neon
 ```
