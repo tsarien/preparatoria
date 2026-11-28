@@ -52,10 +52,19 @@ PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se cone
    hasura metadata apply --envfile ../../.env
    ```
 
+4. (Opcional) Carga los datos de demostración, con las tablas vacías:
+
+   ```bash
+   hasura seed apply --database-name default --envfile ../../.env
+   ```
+
+   Crea un estudiante autorizado (`usuario@ejemplo.test`) con el reto completado: reparto de ejemplo, puntaje 60, 60 XP, nivel 1, seis movimientos y billetera en $0.
+
 | Carpeta | Contenido |
 | --- | --- |
 | `infra/hasura/migrations/` | SQL versionado: las 6 tablas del modelo (usuarios, autorizaciones, personajes, repartos, reparto_montos y movimientos) |
 | `infra/hasura/metadata/` | Configuración de Hasura: tablas rastreadas y relaciones |
+| `infra/hasura/seeds/` | Datos de demostración |
 
 ## Rutas
 
