@@ -12,7 +12,10 @@
     "build": "pnpm --filter web-app build",
     "preview": "pnpm --filter web-app preview",
     "lint": "pnpm --filter web-app lint",
-    "typecheck": "pnpm --filter web-app typecheck",
-    "test": "pnpm --filter web-app test"
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter web-app test",
+    "dev:core": "pnpm --filter core-service dev",
+    "build:core": "pnpm --filter core-service build",
+    "start:core": "pnpm --filter core-service start"
   }
 }

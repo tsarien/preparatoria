@@ -33,6 +33,16 @@ pnpm preview        # http://localhost:4173
 
 El prototipo se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `apps/web-app`; `apps/web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`.
 
+## Core service (NestJS)
+
+API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`.
+
+```bash
+pnpm dev:core       # http://localhost:3000/api/health (se reinicia al guardar)
+pnpm build:core     # compila a apps/core-service/dist
+pnpm start:core     # ejecuta la versión compilada
+```
+
 ## Base de datos y Hasura
 
 PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se conecta a Neon. Requiere Docker Desktop y [Hasura CLI v2.51.6](https://github.com/hasura/graphql-engine/releases/tag/v2.51.6).
@@ -99,6 +109,8 @@ preparatoria/
       src/components/
       src/features/
       src/app/
+    core-service/
+      src/salud/      módulo del endpoint GET /api/health
   infra/hasura/       migraciones SQL, metadata y seeds de Hasura
   docker-compose.yml  Hasura local conectado a Neon
 ```
