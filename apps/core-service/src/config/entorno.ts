@@ -3,6 +3,7 @@ export type Entorno = {
   HASURA_GRAPHQL_URL: string;
   HASURA_GRAPHQL_ADMIN_SECRET: string;
   CORS_ORIGENES: string[];
+  JWT_SECRETO: string;
 };
 
 const CORS_POR_DEFECTO = "http://localhost:5173,http://localhost:4173";
@@ -25,6 +26,14 @@ export function validarEntorno(crudo: Record<string, unknown>): Entorno {
   }
 
   const secreto = texto("HASURA_GRAPHQL_ADMIN_SECRET");
+
+  const jwtSecreto = texto("JWT_SECRETO");
+  if (jwtSecreto && jwtSecreto.length < 32) {
+    errores.push("JWT_SECRETO debe tener al menos 32 caracteres.");
+  }
+  if (jwtSecreto && jwtSecreto === secreto) {
+    errores.push("JWT_SECRETO debe ser distinto de HASURA_GRAPHQL_ADMIN_SECRET.");
+  }
 
   const puerto = Number(crudo.PORT ?? 3000);
   if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
@@ -50,5 +59,6 @@ export function validarEntorno(crudo: Record<string, unknown>): Entorno {
     HASURA_GRAPHQL_URL: url,
     HASURA_GRAPHQL_ADMIN_SECRET: secreto,
     CORS_ORIGENES: origenes,
+    JWT_SECRETO: jwtSecreto,
   };
 }

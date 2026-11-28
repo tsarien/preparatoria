@@ -1,11 +1,15 @@
-import { ConflictException, Injectable } from "@nestjs/common";
-import { hash } from "@node-rs/argon2";
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { hash, verify } from "@node-rs/argon2";
 import { datosInvalidos } from "../comun/errores-api.js";
+import { primerNombre } from "../comun/nombres.js";
 import { hashDelToken, nuevoToken } from "../comun/tokens.js";
 import { edadEn, MAYORIA_DE_EDAD } from "../dominio/edad.js";
 import { ErrorHasura } from "../hasura/errores.js";
 import { HasuraService } from "../hasura/hasura.service.js";
+import type { LoginDto } from "./dto/login.dto.js";
 import type { RegistroDto } from "./dto/registro.dto.js";
+import { DURACION_SESION_SEGUNDOS, type ContenidoToken } from "./sesion.js";
 
 const MUTACION_REGISTRO = `
   mutation Registrar($usuario: usuarios_insert_input!) {
@@ -13,13 +17,75 @@ const MUTACION_REGISTRO = `
   }
 `;
 
+const CONSULTA_LOGIN = `
+  query Login($correo: String!) {
+    usuarios(where: { correo: { _eq: $correo } }, limit: 1) {
+      id
+      nombre
+      contrasena_hash
+      activo
+      autorizacion { estado }
+    }
+  }
+`;
+
+type FilaLogin = {
+  id: number;
+  nombre: string;
+  contrasena_hash: string;
+  activo: boolean;
+  autorizacion: { estado: "PENDIENTE" | "APROBADA" | "RECHAZADA" } | null;
+};
+
 export type RespuestaRegistro =
   | { estadoAutorizacion: "PENDIENTE"; enlaceAutorizacion: string; mensaje: string }
   | { estadoAutorizacion: "NO_REQUERIDA"; mensaje: string };
 
+const credencialesIncorrectas = () =>
+  new UnauthorizedException({
+    codigo: "CREDENCIALES_INCORRECTAS",
+    mensaje: "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.",
+  });
+
 @Injectable()
 export class AuthService {
-  constructor(private readonly hasura: HasuraService) {}
+  private hashDeRelleno?: Promise<string>;
+
+  constructor(
+    private readonly hasura: HasuraService,
+    private readonly jwt: JwtService,
+  ) {}
+
+  async iniciarSesion(datos: LoginDto) {
+    const r = await this.hasura.consultar<{ usuarios: FilaLogin[] }>(CONSULTA_LOGIN, { correo: datos.correo });
+    const usuario = r.usuarios[0];
+
+    if (!usuario) {
+      await verify(await this.relleno(), datos.contrasena);
+      throw credencialesIncorrectas();
+    }
+    const contrasenaCorrecta = await verify(usuario.contrasena_hash, datos.contrasena);
+    if (!contrasenaCorrecta || !usuario.activo) throw credencialesIncorrectas();
+
+    if (usuario.autorizacion && usuario.autorizacion.estado !== "APROBADA") {
+      throw new ForbiddenException({
+        codigo: "AUTORIZACION_NO_APROBADA",
+        mensaje: "Tu acudiente aún debe autorizarte. Cuando lo haga podrás entrar.",
+      });
+    }
+
+    const contenido: ContenidoToken = { sub: usuario.id, rol: "ESTUDIANTE" };
+    return {
+      accessToken: await this.jwt.signAsync(contenido),
+      expiraEn: new Date(Date.now() + DURACION_SESION_SEGUNDOS * 1000).toISOString(),
+      usuario: { nombre: primerNombre(usuario.nombre) },
+    };
+  }
+
+  private relleno() {
+    this.hashDeRelleno ??= hash(nuevoToken());
+    return this.hashDeRelleno;
+  }
 
   async registrar(datos: RegistroDto): Promise<RespuestaRegistro> {
     const ahora = new Date();

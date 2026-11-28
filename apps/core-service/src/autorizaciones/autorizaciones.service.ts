@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { primerNombre } from "../comun/nombres.js";
 import { hashDelToken } from "../comun/tokens.js";
 import { HasuraService } from "../hasura/hasura.service.js";
 import type { Decision } from "./dto/decision.dto.js";
@@ -27,8 +28,6 @@ type FilaSolicitud = { usuario: { nombre: string } };
 
 const enlaceNoValido = () =>
   new NotFoundException({ codigo: "ENLACE_NO_VALIDO", mensaje: "Este enlace no es válido o ya fue usado." });
-
-const primerNombre = (nombre: string) => nombre.trim().split(/\s+/)[0];
 
 @Injectable()
 export class AutorizacionesService {

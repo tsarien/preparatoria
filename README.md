@@ -35,7 +35,7 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 
 ## Core service (NestJS)
 
-API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`. Lee su configuración del `.env` de la raíz (`HASURA_GRAPHQL_URL`, `HASURA_GRAPHQL_ADMIN_SECRET` y, opcionales, `PORT` y `CORS_ORIGENES`) y no arranca si falta alguna. Solo acepta llamadas desde el navegador de las páginas listadas en `CORS_ORIGENES` (por defecto, la web app en los puertos 5173 y 4173).
+API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`. Lee su configuración del `.env` de la raíz (`HASURA_GRAPHQL_URL`, `HASURA_GRAPHQL_ADMIN_SECRET`, `JWT_SECRETO` y, opcionales, `PORT` y `CORS_ORIGENES`) y no arranca si falta alguna. Solo acepta llamadas desde el navegador de las páginas listadas en `CORS_ORIGENES` (por defecto, la web app en los puertos 5173 y 4173).
 
 ```bash
 pnpm dev:core       # http://localhost:3000/api/health (se reinicia al guardar; requiere Hasura encendido)
@@ -49,6 +49,10 @@ pnpm start:core     # ejecuta la versión compilada
 | `POST /api/auth/registro` | E01 | Crea el usuario y su personaje; si es menor, la autorización PENDIENTE y el enlace de prueba |
 | `GET /api/autorizaciones/:token` | E02 | El acudiente ve la solicitud (solo el primer nombre del estudiante) |
 | `POST /api/autorizaciones/:token/decision` | E03 | El acudiente aprueba o rechaza; el enlace sirve una sola vez |
+| `POST /api/auth/login` | E04 | Verifica la contraseña y la autorización y entrega el token de sesión |
+| `POST /api/auth/logout` | E05 | Cierra la sesión (requiere `Authorization: Bearer <token>`) |
+
+**Decisión sobre la sesión (Semana 06):** el login entrega un *access token* JWT firmado con `JWT_SECRETO`, que dura 2 horas y solo contiene el id y el rol. La web app lo envía en `Authorization: Bearer <token>`. Por ahora no hay *refresh token*: al cerrar sesión la web app descarta el token, pero un token ya emitido sigue siendo válido hasta vencer. Agregar un *refresh token* rotatorio en cookie HttpOnly queda como mejora.
 
 Los errores responden `{ codigo, mensaje, detalles? }` con los códigos HTTP de la Semana 04 (400, 409, 500…).
 
@@ -119,7 +123,7 @@ preparatoria/
       src/features/
       src/app/
     core-service/
-      src/auth/       registro (y luego login y logout)
+      src/auth/       registro, login, logout y el guard de sesión
       src/autorizaciones/  solicitud y decisión del acudiente
       src/comun/      formato de errores y validación de datos de entrada
       src/config/     lectura y validación del .env
