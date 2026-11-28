@@ -51,6 +51,8 @@ pnpm start:core     # ejecuta la versión compilada
 | `POST /api/autorizaciones/:token/decision` | E03 | El acudiente aprueba o rechaza; el enlace sirve una sola vez |
 | `POST /api/auth/login` | E04 | Verifica la contraseña y la autorización y entrega el token de sesión |
 | `POST /api/auth/logout` | E05 | Cierra la sesión (requiere `Authorization: Bearer <token>`) |
+| `GET /api/personaje` | E06 | Personaje del estudiante de la sesión: salario, billetera (calculada con los movimientos), nivel, XP y estado del reto |
+| `PATCH /api/personaje` | E07 | Marca el aviso de dinero de práctica como visto |
 
 **Decisión sobre la sesión (Semana 06):** el login entrega un *access token* JWT firmado con `JWT_SECRETO`, que dura 2 horas y solo contiene el id y el rol. La web app lo envía en `Authorization: Bearer <token>`. Por ahora no hay *refresh token*: al cerrar sesión la web app descarta el token, pero un token ya emitido sigue siendo válido hasta vencer. Agregar un *refresh token* rotatorio en cookie HttpOnly queda como mejora.
 
@@ -129,6 +131,7 @@ preparatoria/
       src/config/     lectura y validación del .env
       src/dominio/    reglas puras (edad)
       src/hasura/     HasuraService: cliente GraphQL privado hacia Hasura
+      src/personaje/  ver mi personaje y marcar el aviso de práctica
       src/salud/      GET /api/health: revisa el core, Hasura y Neon
   infra/hasura/       migraciones SQL, metadata y seeds de Hasura
   docker-compose.yml  Hasura local conectado a Neon

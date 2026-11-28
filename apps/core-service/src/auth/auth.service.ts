@@ -64,7 +64,7 @@ export class AuthService {
       await verify(await this.relleno(), datos.contrasena);
       throw credencialesIncorrectas();
     }
-    const contrasenaCorrecta = await verify(usuario.contrasena_hash, datos.contrasena);
+    const contrasenaCorrecta = await verify(usuario.contrasena_hash, datos.contrasena).catch(() => false);
     if (!contrasenaCorrecta || !usuario.activo) throw credencialesIncorrectas();
 
     if (usuario.autorizacion && usuario.autorizacion.estado !== "APROBADA") {
