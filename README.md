@@ -38,7 +38,7 @@ El prototipo se publica en Vercel. Al conectar el repositorio, configura como di
 API del backend en `apps/core-service` (NestJS 12). Todas las rutas empiezan con `/api`. Lee su configuración del `.env` de la raíz (`HASURA_GRAPHQL_URL`, `HASURA_GRAPHQL_ADMIN_SECRET` y, opcional, `PORT`) y no arranca si falta alguna.
 
 ```bash
-pnpm dev:core       # http://localhost:3000/api/health (se reinicia al guardar)
+pnpm dev:core       # http://localhost:3000/api/health (se reinicia al guardar; requiere Hasura encendido)
 pnpm build:core     # compila a apps/core-service/dist
 pnpm start:core     # ejecuta la versión compilada
 ```
@@ -110,7 +110,9 @@ preparatoria/
       src/features/
       src/app/
     core-service/
-      src/salud/      módulo del endpoint GET /api/health
+      src/config/     lectura y validación del .env
+      src/hasura/     HasuraService: cliente GraphQL privado hacia Hasura
+      src/salud/      GET /api/health: revisa el core, Hasura y Neon
   infra/hasura/       migraciones SQL, metadata y seeds de Hasura
   docker-compose.yml  Hasura local conectado a Neon
 ```
