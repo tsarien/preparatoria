@@ -13,8 +13,11 @@ Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura 
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:5173
+pnpm dev            # http://localhost:5173, con el servidor simulado del navegador
+pnpm dev:http       # http://localhost:5173, conectada al core (requiere pnpm dev:core y Hasura)
 ```
+
+Con `pnpm dev:http`, el registro, la autorización del acudiente, el inicio y cierre de sesión y "Mi personaje" usan el core y Neon. El reto y el resultado todavía no están conectados. La sesión se guarda en `sessionStorage`: dura hasta cerrar la pestaña o hasta que vence el token.
 
 ## Pruebas y calidad
 

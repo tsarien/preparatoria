@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter web-app dev",
+    "dev:http": "pnpm --filter web-app dev:http",
     "build": "pnpm --filter web-app build",
     "preview": "pnpm --filter web-app preview",
     "lint": "pnpm --filter web-app lint",
