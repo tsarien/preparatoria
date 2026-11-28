@@ -1,13 +1,13 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Entorno } from "../config/entorno.js";
-import { ErrorHasura } from "./errores.js";
+import { ErrorHasura, type ErrorGraphQL } from "./errores.js";
 
 const TIEMPO_LIMITE_MS = 8000;
 
 type RespuestaGraphQL<T> = {
   data?: T;
-  errors?: { message: string; extensions?: { code?: string } }[];
+  errors?: ErrorGraphQL[];
 };
 
 @Injectable()
@@ -51,7 +51,7 @@ export class HasuraService {
     if (cuerpo.errors?.length) {
       const detalle = cuerpo.errors.map((e) => `${e.extensions?.code ?? "error"}: ${e.message}`).join("; ");
       this.registro.error(`Error GraphQL: ${detalle}`);
-      throw new ErrorHasura("graphql", "La consulta a Hasura falló");
+      throw new ErrorHasura("graphql", "La consulta a Hasura falló", cuerpo.errors);
     }
     if (cuerpo.data === undefined) {
       throw new ErrorHasura("graphql", "Hasura respondió sin datos");

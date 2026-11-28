@@ -2,10 +2,14 @@ import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
+import { FiltroErrores } from "./comun/filtro-errores.js";
+import { validacionGlobal } from "./comun/validacion.js";
 import type { Entorno } from "./config/entorno.js";
 
 const app = await NestFactory.create(AppModule);
 app.setGlobalPrefix("api");
+app.useGlobalPipes(validacionGlobal);
+app.useGlobalFilters(new FiltroErrores());
 
 const config = app.get<ConfigService<Entorno, true>>(ConfigService);
 const origenes = config.get("CORS_ORIGENES", { infer: true });

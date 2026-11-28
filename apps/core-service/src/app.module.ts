@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { AuthModule } from "./auth/auth.module.js";
 import { validarEntorno } from "./config/entorno.js";
 import { SaludModule } from "./salud/salud.module.js";
 
@@ -11,6 +12,7 @@ import { SaludModule } from "./salud/salud.module.js";
       validate: validarEntorno,
     }),
     SaludModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

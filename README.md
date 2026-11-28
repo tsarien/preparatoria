@@ -43,6 +43,13 @@ pnpm build:core     # compila a apps/core-service/dist
 pnpm start:core     # ejecuta la versión compilada
 ```
 
+| Endpoint | Contrato | Qué hace |
+| --- | --- | --- |
+| `GET /api/health` | — | Estado del core, Hasura y Neon |
+| `POST /api/auth/registro` | E01 | Crea el usuario y su personaje; si es menor, la autorización PENDIENTE y el enlace de prueba |
+
+Los errores responden `{ codigo, mensaje, detalles? }` con los códigos HTTP de la Semana 04 (400, 409, 500…).
+
 ## Base de datos y Hasura
 
 PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se conecta a Neon. Requiere Docker Desktop y [Hasura CLI v2.51.6](https://github.com/hasura/graphql-engine/releases/tag/v2.51.6).
@@ -110,7 +117,10 @@ preparatoria/
       src/features/
       src/app/
     core-service/
+      src/auth/       registro (y luego login y logout)
+      src/comun/      formato de errores y validación de datos de entrada
       src/config/     lectura y validación del .env
+      src/dominio/    reglas puras (edad)
       src/hasura/     HasuraService: cliente GraphQL privado hacia Hasura
       src/salud/      GET /api/health: revisa el core, Hasura y Neon
   infra/hasura/       migraciones SQL, metadata y seeds de Hasura
