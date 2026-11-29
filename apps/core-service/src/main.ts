@@ -12,7 +12,7 @@ app.useGlobalPipes(validacionGlobal);
 app.useGlobalFilters(new FiltroErrores());
 
 const config = app.get<ConfigService<Entorno, true>>(ConfigService);
-const origenes = config.get("CORS_ORIGENES", { infer: true });
+const origenes = config.get("CORS_ORIGEN", { infer: true });
 app.enableCors({ origin: origenes });
 
 const puerto = config.get("PORT", { infer: true });
@@ -21,4 +21,6 @@ await app.listen(puerto);
 const registro = new Logger("Arranque");
 registro.log(`Core escuchando en http://localhost:${puerto}/api`);
 registro.log(`CORS permitido para ${origenes.join(", ")}`);
-registro.log(`Hasura configurado en ${config.get("HASURA_GRAPHQL_URL", { infer: true })}`);
+registro.log(
+  `Hasura configurado en ${config.get("HASURA_GRAPHQL_URL", { infer: true })}`,
+);
