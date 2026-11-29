@@ -1,4 +1,4 @@
-# preparatorIA — Prototipo navegable
+# preparatorIA
 
 Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor** el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
 
