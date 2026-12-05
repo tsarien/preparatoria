@@ -1,9 +1,9 @@
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { sesionNoValida } from "../auth/sesion.guard.js";
+import { exigirAcceso } from "../comun/acceso.js";
 import { primerNombre } from "../comun/nombres.js";
+import { XP_POR_NIVEL } from "../dominio/reto.js";
 import { HasuraService } from "../hasura/hasura.service.js";
-
-const XP_POR_NIVEL = 500;
 
 const CONSULTA_PERSONAJE = `
   query Personaje($usuarioId: Int!) {
@@ -48,13 +48,7 @@ export class PersonajeService {
   async obtener(usuarioId: number) {
     const r = await this.hasura.consultar<{ personajes: FilaPersonaje[] }>(CONSULTA_PERSONAJE, { usuarioId });
     const p = r.personajes[0];
-    if (!p || !p.usuario.activo) throw sesionNoValida();
-    if (p.usuario.autorizacion && p.usuario.autorizacion.estado !== "APROBADA") {
-      throw new ForbiddenException({
-        codigo: "AUTORIZACION_NO_APROBADA",
-        mensaje: "Tu acudiente aún debe autorizarte. Cuando lo haga podrás entrar.",
-      });
-    }
+    exigirAcceso(p?.usuario);
 
     const ingresos = p.ingresos.aggregate.sum.monto ?? 0;
     const gastos = p.gastos.aggregate.sum.monto ?? 0;

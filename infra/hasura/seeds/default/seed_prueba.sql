@@ -37,8 +37,7 @@ JOIN usuarios u ON u.id = p.usuario_id
 WHERE r.personaje_id = p.id AND u.correo = 'usuario@ejemplo.test';
 
 UPDATE personajes p
-SET xp_total = p.xp_total + 60,
-    nivel    = (p.xp_total + 60) / 500 + 1
+SET xp_total = p.xp_total + 60
 FROM usuarios u
 WHERE u.id = p.usuario_id AND u.correo = 'usuario@ejemplo.test';
 

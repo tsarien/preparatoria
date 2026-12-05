@@ -17,7 +17,7 @@ pnpm dev
 pnpm dev:http
 ```
 
-Con `pnpm dev:http`, el registro, la autorización del acudiente, el inicio y cierre de sesión y "Mi personaje" usan el core y Neon. El reto y el resultado todavía no están conectados. La sesión se guarda en `sessionStorage`: dura hasta cerrar la pestaña o hasta que vence el token.
+Con `pnpm dev:http`, todo el recorrido usa el core y Neon: registro, autorización del acudiente, inicio y cierre de sesión, "Mi personaje", el reto y el resultado. La sesión se guarda en `sessionStorage`: dura hasta cerrar la pestaña o hasta que vence el token.
 
 ## Pruebas y calidad
 
@@ -56,6 +56,9 @@ pnpm start:core
 | `POST /api/auth/logout`                    | E05      | Cierra la sesión (requiere `Authorization: Bearer <token>`)                                                            |
 | `GET /api/personaje`                       | E06      | Personaje del estudiante de la sesión: salario, billetera (calculada con los movimientos), nivel, XP y estado del reto |
 | `PATCH /api/personaje`                     | E07      | Marca el aviso de dinero de práctica como visto                                                                        |
+| `POST /api/retos/distribuir-salario/reparto` | E08 | Guarda el reparto (ENVIADO) y lo calcula en una transacción: puntaje, XP y movimientos (CALCULADO) |
+| `POST /api/retos/distribuir-salario/reparto/calculo` | E09 | Reintenta el cálculo de un reparto que quedó ENVIADO |
+| `GET /api/retos/distribuir-salario/resultado` | E10 | Resultado: puntaje, reparto con porcentajes, retroalimentación, movimientos y personaje |
 
 **Decisión sobre la sesión (Semana 06):** el login entrega un _access token_ JWT firmado con `JWT_SECRETO`, que dura 2 horas y solo contiene el id y el rol. La web app lo envía en `Authorization: Bearer <token>`. Por ahora no hay _refresh token_: al cerrar sesión la web app descarta el token, pero un token ya emitido sigue siendo válido hasta vencer. Agregar un _refresh token_ rotatorio en cookie HttpOnly queda como mejora.
 
@@ -90,7 +93,7 @@ PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se cone
 
 | Carpeta                    | Contenido                                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `infra/hasura/migrations/` | SQL versionado: las 6 tablas del modelo (usuarios, autorizaciones, personajes, repartos, reparto_montos y movimientos) |
+| `infra/hasura/migrations/` | SQL versionado: las 6 tablas del modelo (usuarios, autorizaciones, personajes, repartos, reparto_montos y movimientos) y el nivel calculado por la base |
 | `infra/hasura/metadata/`   | Configuración de Hasura: tablas rastreadas y relaciones                                                                |
 | `infra/hasura/seeds/`      | Datos de demostración                                                                                                  |
 
@@ -132,9 +135,10 @@ preparatoria/
       src/autorizaciones/  solicitud y decisión del acudiente
       src/comun/      formato de errores y validación de datos de entrada
       src/config/     lectura y validación del .env
-      src/dominio/    reglas puras (edad)
+      src/dominio/    reglas puras: edad, validación del reparto, puntaje, XP y movimientos
       src/hasura/     HasuraService: cliente GraphQL privado hacia Hasura
       src/personaje/  ver mi personaje y marcar el aviso de práctica
+      src/retos/      reto "Distribuye tu primer salario": enviar, reintentar y resultado
       src/salud/      GET /api/health: revisa el core, Hasura y Neon
   infra/hasura/       migraciones SQL, metadata y seeds de Hasura
   docker-compose.yml  Hasura local conectado a Neon

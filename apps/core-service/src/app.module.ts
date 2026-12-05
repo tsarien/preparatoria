@@ -4,6 +4,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { AutorizacionesModule } from "./autorizaciones/autorizaciones.module.js";
 import { validarEntorno } from "./config/entorno.js";
 import { PersonajeModule } from "./personaje/personaje.module.js";
+import { RetosModule } from "./retos/retos.module.js";
 import { SaludModule } from "./salud/salud.module.js";
 
 @Module({
@@ -17,6 +18,7 @@ import { SaludModule } from "./salud/salud.module.js";
     AuthModule,
     AutorizacionesModule,
     PersonajeModule,
+    RetosModule,
   ],
 })
 export class AppModule {}
