@@ -53,7 +53,7 @@ export const T = {
     errCorreoEnUso:
       "Ese correo ya está registrado. Inicia sesión o usa otro correo.",
     datosPersonalesNota:
-      "En este prototipo los datos se guardan solo en este navegador. Usa datos ficticios.",
+      "Los datos se guardan en la base de datos de la aplicación. Usa datos ficticios.",
   },
 
   autorizacion: {
@@ -157,20 +157,6 @@ export const T = {
     empezar: "Empezar reto",
     cargando: "Cargando tu resultado...",
     tuReparto: "Tu reparto",
-  },
-
-  retro: {
-    basicoOk: "Cubriste lo básico: vivienda, comida y transporte.",
-    basicoFalta: (lista: string) => `Te faltó cubrir lo básico: ${lista}.`,
-    ahorroBajo: (p: string) =>
-      `Tu ahorro es del ${p}. Una referencia común es el 20 %.`,
-    ahorroCero: "Asignaste $0 a Ahorro. Intenta guardar una parte.",
-    ahorroAlto: "Tu ahorro supera la referencia común del 20 %.",
-    ahorroExacto: "Tu ahorro alcanza la referencia común del 20 %.",
-    ocioOk: (p: string) =>
-      `Tu dinero para Ocio (${p}) está dentro de lo recomendado.`,
-    ocioAlto: (p: string) =>
-      `Tu dinero para Ocio (${p}) está por encima de lo recomendado.`,
   },
 
   general: {

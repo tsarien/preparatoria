@@ -1,10 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PaginaIngresar } from "../features/auth/PaginaIngresar";
 import { TarjetaCategoria } from "../features/reto-salario/TarjetaCategoria";
-import { api } from "../services/api-client";
 import { LabeledField } from "./LabeledField";
 import { MessageAlert } from "./MessageAlert";
 import { SalaryMeter } from "./SalaryMeter";
@@ -128,41 +127,52 @@ describe("XpBar", () => {
   });
 });
 
-describe("PaginaIngresar con el adaptador simulado", () => {
+describe("PaginaIngresar con el core", () => {
   it("dos credenciales incorrectas distintas dan el mismo mensaje genérico", async () => {
-    render(
-      <MemoryRouter>
-        <PaginaIngresar />
-      </MemoryRouter>,
-    );
-    await api.registrar({
-      nombre: "Sofía",
-      correo: "sofia@ejemplo.test",
-      contrasena: "clave-segura-1",
-      fechaNacimiento: "2008-01-20",
-      correoAcudiente: "",
-      consentimiento: true,
-    });
-    await api.cerrarSesion();
-    for (const [correo, clave] of [
-      ["sofia@ejemplo.test", "otra-clave-0"],
-      ["nadie@ejemplo.test", "clave-segura-1"],
-    ]) {
-      await userEvent.clear(screen.getByLabelText("Correo electrónico"));
-      await userEvent.type(screen.getByLabelText("Correo electrónico"), correo);
-      await userEvent.clear(
-        screen.getByLabelText("Contraseña", { selector: "input" }),
-      );
-      await userEvent.type(
-        screen.getByLabelText("Contraseña", { selector: "input" }),
-        clave,
-      );
-      await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
-      await waitFor(() =>
-        expect(screen.getByTestId("error-ingresar")).toHaveTextContent(
-          "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.",
+    const fetchFalso = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            codigo: "CREDENCIALES_INCORRECTAS",
+            mensaje:
+              "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.",
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } },
         ),
+    );
+    try {
+      render(
+        <MemoryRouter>
+          <PaginaIngresar />
+        </MemoryRouter>,
       );
+      const intentos = [
+        ["sofia@ejemplo.test", "otra-clave-0"],
+        ["nadie@ejemplo.test", "clave-segura-1"],
+      ];
+      for (const [i, [correo, clave]] of intentos.entries()) {
+        await userEvent.clear(screen.getByLabelText("Correo electrónico"));
+        await userEvent.type(screen.getByLabelText("Correo electrónico"), correo);
+        await userEvent.clear(
+          screen.getByLabelText("Contraseña", { selector: "input" }),
+        );
+        await userEvent.type(
+          screen.getByLabelText("Contraseña", { selector: "input" }),
+          clave,
+        );
+        await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+        await waitFor(() => expect(fetchFalso).toHaveBeenCalledTimes(i + 1));
+        await waitFor(() =>
+          expect(screen.getByTestId("error-ingresar")).toHaveTextContent(
+            "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.",
+          ),
+        );
+      }
+      for (const [url] of fetchFalso.mock.calls) {
+        expect(String(url)).toMatch(/\/api\/auth\/login$/);
+      }
+    } finally {
+      fetchFalso.mockRestore();
     }
   });
 });

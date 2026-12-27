@@ -1,5 +1,4 @@
 export const SALARIO_SIMULADO = 1_200_000;
-export const XP_POR_NIVEL = 500;
 
 export const CATEGORIAS = [
   "vivienda",

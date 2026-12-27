@@ -1,7 +1,6 @@
 import type { Entradas } from "../dominio/reparto";
-import type { Personaje, Resultado, VistaResultado } from "../dominio/cuentas";
+import type { Personaje, Resultado, VistaResultado } from "../dominio/tipos";
 import { adaptadorHttp } from "./http-adapter";
-import { adaptadorMock } from "./mock-adapter";
 
 export type { Personaje, Resultado, VistaResultado };
 export { ErrorApi } from "./errores";
@@ -49,5 +48,4 @@ export interface ApiClient {
   obtenerResultado(): Promise<VistaResultado>;
 }
 
-export const api: ApiClient =
-  import.meta.env.VITE_API_MODE === "http" ? adaptadorHttp : adaptadorMock;
+export const api: ApiClient = adaptadorHttp;

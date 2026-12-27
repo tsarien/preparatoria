@@ -1,7 +1,7 @@
-import type { ApiClient, Personaje, Resultado, VistaResultado } from "./api-client";
+import type { ApiClient } from "./api-client";
+import type { Movimiento, Personaje, Resultado, VistaResultado } from "../dominio/tipos";
 import { ErrorApi, type CodigoApi } from "./errores";
 import { CATEGORIAS, leerMonto, type Categoria } from "../dominio/dinero";
-import type { Movimiento } from "../dominio/progreso";
 import type { Entradas, Montos } from "../dominio/reparto";
 import { T } from "../textos";
 

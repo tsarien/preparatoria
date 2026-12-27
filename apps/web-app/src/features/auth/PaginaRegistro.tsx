@@ -8,7 +8,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useState, type FormEvent } from "react";
 import { Link as EnlaceRouter, useNavigate } from "react-router-dom";
-import { edadEn } from "../../dominio/cuentas";
+import { edadEn } from "../../dominio/edad";
 import { LabeledField } from "../../components/LabeledField";
 import { MessageAlert } from "../../components/MessageAlert";
 import { PixelButton } from "../../components/PixelButton";

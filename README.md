@@ -1,23 +1,40 @@
 # preparatorIA
 
-Prototipo de la web app de preparatorIA hecho para una prueba de usabilidad con una persona real. **No hay servidor** el `api-client` responde con un adaptador simulado que guarda los datos en el navegador (`localStorage`).
+Web app educativa de finanzas personales para estudiantes de preparatoria. La web app (React + Material UI) consume la API del core service (NestJS), que guarda todo en PostgreSQL (Neon) a través de Hasura. El navegador solo conserva la sesión (access token JWT en `sessionStorage`); los datos de negocio no se guardan en `localStorage`.
 
-Arquitectura objetivo: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon. Hoy existen la web app y la base de datos con Hasura; el core service está pendiente.
+Arquitectura: React + Material UI → NestJS (core service) → Hasura → PostgreSQL/Neon.
 
 ## Requisitos
 
 - Node.js LTS (probado con 22.22) y pnpm (probado con 10.28).
+- Docker Desktop y Hasura CLI v2.51.6 para levantar Hasura y aplicar migraciones.
 - Librerías principales: React 19, TypeScript 5.9, Vite 8, Material UI 9, React Router 7 (modo declarativo) y Vitest 5 + Testing Library.
 
-## Instalar y ejecutar
+## Puesta en marcha
 
-```bash
-pnpm install
-pnpm dev
-pnpm dev:http
-```
+1. Instala las dependencias:
 
-Con `pnpm dev:http`, todo el recorrido usa el core y Neon: registro, autorización del acudiente, inicio y cierre de sesión, "Mi personaje", el reto y el resultado. La sesión se guarda en `sessionStorage`: dura hasta cerrar la pestaña o hasta que vence el token.
+   ```bash
+   pnpm install
+   ```
+
+2. Copia `.env.example` como `.env` y completa las variables (ver «Base de datos y Hasura»).
+
+3. Levanta Hasura y aplica migraciones y metadata desde `infra/hasura` (ver «Base de datos y Hasura»).
+
+4. Arranca el core y la web app en dos terminales:
+
+   ```bash
+   pnpm dev:core
+   ```
+
+   ```bash
+   pnpm dev
+   ```
+
+La web app llama por defecto a `http://localhost:3000/api`. Si el core está en otra URL, define `VITE_API_URL` en `apps/web-app/.env` (hay una plantilla en `apps/web-app/.env.example`).
+
+Todo el recorrido usa el core y Neon: registro, autorización del acudiente, inicio y cierre de sesión, "Mi personaje", el reto y el resultado. La sesión se guarda en `sessionStorage`: dura hasta cerrar la pestaña o hasta que vence el token.
 
 ## Pruebas y calidad
 
@@ -34,7 +51,7 @@ pnpm build
 pnpm preview
 ```
 
-El prototipo se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `apps/web-app`; `apps/web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`.
+La web app se publica en Vercel. Al conectar el repositorio, configura como directorio raíz `apps/web-app`; `apps/web-app/vercel.json` ya define el comando (`pnpm build`), la salida (`dist`) y que todas las rutas respondan con `index.html`. Define `VITE_API_URL` con la URL pública del core service y agrega el dominio de la web a `CORS_ORIGEN` del core.
 
 ## Core service (NestJS)
 
@@ -53,12 +70,12 @@ pnpm start:core
 | `GET /api/autorizaciones/:token`           | E02      | El acudiente ve la solicitud (solo el primer nombre del estudiante)                                                    |
 | `POST /api/autorizaciones/:token/decision` | E03      | El acudiente aprueba o rechaza; el enlace sirve una sola vez                                                           |
 | `POST /api/auth/login`                     | E04      | Verifica la contraseña y la autorización y entrega el token de sesión                                                  |
-| `POST /api/auth/logout`                    | E05      | Cierra la sesión (requiere `Authorization: Bearer <token>`)                                                            |
+| `POST /api/auth/logout`                    | E05      | Cierra la sesión (requiere `Authorization: Bearer <token>`)                                                          |
 | `GET /api/personaje`                       | E06      | Personaje del estudiante de la sesión: salario, billetera (calculada con los movimientos), nivel, XP y estado del reto |
 | `PATCH /api/personaje`                     | E07      | Marca el aviso de dinero de práctica como visto                                                                        |
-| `POST /api/retos/distribuir-salario/reparto` | E08 | Guarda el reparto (ENVIADO) y lo calcula en una transacción: puntaje, XP y movimientos (CALCULADO) |
-| `POST /api/retos/distribuir-salario/reparto/calculo` | E09 | Reintenta el cálculo de un reparto que quedó ENVIADO |
-| `GET /api/retos/distribuir-salario/resultado` | E10 | Resultado: puntaje, reparto con porcentajes, retroalimentación, movimientos y personaje |
+| `POST /api/retos/distribuir-salario/reparto` | E08 | Guarda el reparto (ENVIADO) y lo calcula en una transacción: puntaje, XP y movimientos (CALCULADO)                      |
+| `POST /api/retos/distribuir-salario/reparto/calculo` | E09 | Reintenta el cálculo de un reparto que quedó ENVIADO                                                       |
+| `GET /api/retos/distribuir-salario/resultado` | E10 | Resultado: puntaje, reparto con porcentajes, retroalimentación, movimientos y personaje                              |
 
 **Decisión sobre la sesión (Semana 06):** el login entrega un _access token_ JWT firmado con `JWT_SECRETO`, que dura 2 horas y solo contiene el id y el rol. La web app lo envía en `Authorization: Bearer <token>`. Por ahora no hay _refresh token_: al cerrar sesión la web app descarta el token, pero un token ya emitido sigue siendo válido hasta vencer. Agregar un _refresh token_ rotatorio en cookie HttpOnly queda como mejora.
 
@@ -89,7 +106,7 @@ PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se cone
    hasura seed apply --database-name default --envfile ../../.env
    ```
 
-   Crea un estudiante autorizado (`usuario@ejemplo.test`) con el reto completado: reparto de ejemplo, puntaje 60, 60 XP, nivel 1, seis movimientos y billetera en $0.
+   Crea un estudiante autorizado (`usuario@ejemplo.test`) con el reto completado: reparto de ejemplo, puntaje 60, 60 XP, nivel 1, seis movimientos y billetera en $0. La contraseña del seed es un marcador de posición y no permite iniciar sesión; para recorrer la app crea una cuenta desde `/registro`.
 
 | Carpeta                    | Contenido                                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -101,23 +118,17 @@ PostgreSQL vive en Neon. Hasura GraphQL Engine v2.51.6 corre en Docker y se cone
 
 `/ingresar`, `/registro`, `/autorizacion/:token`, `/app`, `/app/retos/distribuir-salario` y `/app/resultado`.
 
-## Usuario de prueba
+## Cuenta de prueba
 
-El prototipo trae precargada esta cuenta: un estudiante con la autorización del acudiente ya aprobada, en estado inicial (billetera $0, nivel 1, 0 XP).
+No hay cuentas precargadas en la web app: las cuentas se crean en `/registro` y se guardan en Neon.
 
-| Correo                           | Contraseña    |
-| -------------------------------- | ------------- |
-| `estudiante.prueba@ejemplo.test` | `prueba-2026` |
-
-- **Empezar de nuevo:** los datos viven solo en el navegador. Abre el enlace en una ventana de incógnito o borra los datos del sitio, y la cuenta vuelve a su estado inicial.
-- **Registro de un menor:** como no hay correo real, la pantalla «Esperando autorización» muestra el enlace «Abrir el enlace del acudiente (simulado)», que lleva a `/autorizacion/:token`.
-
-Usa siempre datos ficticios.
+- **Registro de un menor:** como todavía no se envía correo real, la pantalla «Esperando autorización» muestra el enlace «Abrir el enlace del acudiente (simulado)», que lleva a `/autorizacion/:token`. El acudiente autoriza o rechaza una sola vez.
+- Usa siempre datos ficticios.
 
 ## Qué es provisional
 
-- **El cálculo del puntaje y los mensajes** (umbrales en `src/dominio/puntaje.ts`). Con el reparto de ejemplo ($450.000 / $300.000 / $120.000 / $200.000 / $130.000) da 60 puntos y +60 XP.
-- La seguridad del adaptador simulado (hash en el navegador) es solo de demostración.
+- **El cálculo del puntaje y los mensajes**: los umbrales están en `apps/core-service/src/dominio/reto.ts`. Con el reparto de ejemplo ($450.000 / $300.000 / $120.000 / $200.000 / $130.000) da 60 puntos y +60 XP.
+- **El envío de correo al acudiente**: no hay servicio de correo; el enlace de autorización se muestra en pantalla.
 
 ## Estructura
 
@@ -125,11 +136,12 @@ Usa siempre datos ficticios.
 preparatoria/
   apps/
     web-app/
-      src/dominio/
-      src/services/
+      src/dominio/        dinero, reparto, edad y tipos compartidos
+      src/services/       api-client, http-adapter y errores
       src/components/
       src/features/
       src/app/
+      .env.example        plantilla de VITE_API_URL
     core-service/
       src/auth/       registro, login, logout y el guard de sesión
       src/autorizaciones/  solicitud y decisión del acudiente
